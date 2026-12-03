@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>중국어 병음 암기장 v5</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --pad: clamp(12px, 2.2vw, 20px);
+      --gap: clamp(10px, 1.6vw, 16px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      overscroll-behavior: none;
+    }
+
+    button, label, input, select, summary {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Error Banner */
+    #errBanner {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid #fca5a5;
+    }
+
+    /* App Shell */
+    .app {
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      height: clamp(54px, 7.5dvh, 66px);
+      padding: 0 var(--pad);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge-loading, .badge-ok {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .badge-loading { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+
+    /* Buttons */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: clamp(0.82rem, 1.5vw, 0.94rem);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(79,70,229,0.25); }
+    .btn-soft { background: var(--soft); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--primary); border: 1.5px solid var(--primary-border); }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 100vw;
+      padding: var(--pad);
+      overflow: hidden;
+    }
+    .screen.active { display: flex; flex-direction: column; }
+    .screen.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Home */
+    .home-wrap {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+
+    .all-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff;
+      padding: clamp(18px, 3vw, 26px);
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(79,70,229,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 12px;
+      transition: transform 0.1s ease;
+    }
+    .all-banner:active { transform: scale(0.985); }
+    .all-banner-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.22);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .all-banner h2 { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 800; }
+    .all-banner p { margin: 5px 0 0; font-size: clamp(0.84rem, 1.5vw, 0.98rem); color: rgba(255,255,255,0.92); font-weight: 600; }
+    .all-banner-ico {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .sec-title { margin: 0; font-size: 0.98rem; font-weight: 800; color: #334155; }
+
+    .sets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 560px) { .sets-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 920px) { .sets-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .set-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .set-card:active { transform: scale(0.98); border-color: var(--primary); }
+    .set-card-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .set-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .set-info { min-width: 0; }
+    .set-name { margin: 0; font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .set-meta { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .set-acts { display: flex; gap: 5px; flex-shrink: 0; }
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+    .mini-btn:active { transform: scale(0.92); }
+
+    /* Set Dashboard: 6 Study Modes filling 100% remaining height */
+    .seg-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      margin-bottom: var(--gap);
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 11px;
+      font-size: clamp(0.86rem, 1.6vw, 1rem);
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .seg-btn.on-all { background: var(--primary); color: #fff; }
+    .seg-btn.on-conf { background: var(--danger); color: #fff; }
+    .seg-cnt { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: rgba(15,23,42,0.08); }
+    .seg-btn.on-all .seg-cnt, .seg-btn.on-conf .seg-cnt { background: rgba(255,255,255,0.24); color: #fff; }
+
+    .modes-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: var(--gap);
+    }
+    @media (min-width: 720px) and (orientation: landscape), (min-width: 900px) {
+      .modes-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+      }
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(14px, 2.2vw, 22px);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      min-height: 0;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .mode-card:active { transform: scale(0.97); border-color: var(--primary); }
+    .mode-ico {
+      width: clamp(40px, 5vw, 52px);
+      height: clamp(40px, 5vw, 52px);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+    }
+    .mode-card h3 { margin: 0; font-size: clamp(0.98rem, 2vw, 1.35rem); font-weight: 800; }
+    .mode-card p { margin: 4px 0 0; font-size: clamp(0.74rem, 1.3vw, 0.92rem); color: var(--muted); font-weight: 500; line-height: 1.3; }
+
+    /* Mode 1: List */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .word-grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-content: start;
+      padding-bottom: 18px;
+    }
+    @media (min-width: 740px) { .word-grid { grid-template-columns: repeat(2, 1fr); } }
+    .word-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .word-main { flex: 1; min-width: 0; cursor: pointer; }
+    .word-py { font-size: 1.08rem; font-weight: 800; color: var(--primary); word-break: break-word; }
+    .word-mn {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #334155;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 7px;
+      word-break: break-word;
+      transition: all 0.15s ease;
+    }
+    .word-mn.masked {
+      color: transparent;
+      text-shadow: 0 0 11px rgba(15,23,42,0.45);
+      background: rgba(15,23,42,0.06);
+      user-select: none;
+    }
+
+    /* Mode 2: Flashcard */
+    .study-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 12px;
+      flex-shrink: 0;
+    }
+    .pill {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .fc-scene {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .fc-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.42s ease;
+      transform-style: preserve-3d;
+    }
+    .fc-scene.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 10px 26px rgba(15,23,42,0.08);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .fc-back { transform: rotateY(180deg); background: var(--primary-soft); border-color: var(--primary-border); }
+    .fc-lbl { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .fc-txt { margin: 0; font-size: clamp(1.7rem, 5vw, 3.1rem); font-weight: 800; word-break: break-word; }
+    .fc-back .fc-txt { color: var(--primary); }
+    .fc-nav {
+      width: 100%;
+      max-width: 760px;
+      margin: 12px auto 0;
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .fc-nav .btn { flex: 1; padding: 14px; font-size: 1rem; border-radius: 16px; }
+
+    /* Mode 3 & 4: Quiz */
+    .quiz-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(16px, 3vw, 26px);
+      margin-bottom: var(--gap);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: clamp(128px, 26dvh, 200px);
+      flex-shrink: 0;
+    }
+    .quiz-q { margin: 0; font-size: clamp(1.5rem, 4.4vw, 2.7rem); font-weight: 800; text-align: center; word-break: break-word; }
+    .quiz-opts {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap);
+    }
+    @media (min-width: 640px) { .quiz-opts { grid-template-columns: repeat(2, 1fr); } }
+    .quiz-opt {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      font-size: clamp(1rem, 2.1vw, 1.35rem);
+      font-weight: 800;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+    .quiz-opt:active { transform: scale(0.97); }
+    .quiz-opt.ok { border-color: var(--success); background: var(--success-soft); color: #065f46; }
+    .quiz-opt.no { border-color: var(--danger); background: var(--danger-soft); color: #9f1239; }
+    .quiz-opt.dim { opacity: 0.45; }
+
+    /* Mode 5: Spelling */
+    .spell-box {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      overflow-y: auto;
+    }
+    .spell-hint {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 11px;
+      font-family: ui-monospace, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .spell-fb { min-height: 20px; font-size: 0.9rem; font-weight: 800; color: var(--danger); }
+    .spell-form { width: 100%; max-width: 600px; display: flex; gap: 7px; }
+    .inp {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      background: #f8fafc;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .inp:focus { border-color: var(--primary); background: #fff; }
+    .inp.ok { border-color: var(--success); background: var(--success-soft); }
+    .inp.no { border-color: var(--danger); background: var(--danger-soft); }
+
+    .keypad {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) { .keypad { grid-template-columns: repeat(8, 1fr); } }
+    @media (min-width: 900px) { .keypad { grid-template-columns: repeat(12, 1fr); } }
+    .tkey {
+      padding: 7px 2px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+    .tkey:active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .tone-bar {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      background: #f8fafc;
+      padding: 5px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    @media (min-width: 480px) { .tone-bar { grid-template-columns: repeat(12, 1fr); } }
+    .tone-bar .tkey { padding: 4px 1px; font-size: 0.85rem; background: #fff; }
+
+    /* Mode 6: Matching */
+    .match-grid { flex: 1; min-height: 0; display: grid; gap: clamp(8px, 1.4vw, 14px); }
+    .mcard {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(0.84rem, 1.7vw, 1.12rem);
+      font-weight: 800;
+      word-break: break-word;
+      user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .mcard:active { transform: scale(0.96); }
+    .mcard.sel { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .mcard.no { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .mcard.done { visibility: hidden; opacity: 0; pointer-events: none; }
+    .timer-flash { color: #fff !important; background: var(--danger); padding: 2px 10px; border-radius: 999px; }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.52);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .mbox {
+      background: var(--surface);
+      width: 100%;
+      max-width: 500px;
+      max-height: 92dvh;
+      border-radius: 22px;
+      box-shadow: 0 20px 44px rgba(15,23,42,0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mbox.sm { max-width: 340px; }
+    .mhead {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .mhead h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .mbody {
+      padding: 15px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mtabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .mtab {
+      flex: 1;
+      padding: 10px 4px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--muted);
+      border-bottom: 2.5px solid transparent;
+    }
+    .mtab.on { color: var(--primary); border-bottom-color: var(--primary); }
+    .lbl { display: block; font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+
+    /* Suggestions */
+    .sbox {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .schip {
+      background: #fff;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .schip:active { background: var(--primary); color: #fff; }
+    .schip b { font-size: 0.88rem; color: var(--primary); }
+    .schip span { font-size: 0.76rem; color: #475569; }
+    .schip:active b, .schip:active span { color: #fff; }
+
+    /* Free OCR */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pbtn {
+      padding: 14px 8px;
+      border-radius: 15px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .pbtn:active { transform: scale(0.96); }
+    .pbtn.cam { background: var(--primary); }
+    .pbtn.gal { background: #1e293b; }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .opt-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .pwrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 160px;
+      display: flex;
+      justify-content: center;
+    }
+    .pwrap img { max-width: 100%; max-height: 160px; object-fit: contain; }
+
+    .ocr-prog {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ocr-prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .ocr-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      overflow: hidden;
+    }
+    .ocr-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .ocr-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .ocr-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ocr-py-line { display: flex; gap: 5px; align-items: center; }
+    .ocr-row input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .ocr-row input[type="text"]:focus { border-color: var(--primary); }
+    .ocr-tone-btn {
+      padding: 6px 7px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ocr-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .raw-details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 8px 11px;
+    }
+    .raw-details summary {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .raw-pre {
+      margin: 8px 0 0;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #334155;
+    }
+
+    /* Toast */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 999;
+      pointer-events: none;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.3);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="errBanner"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <button type="button" id="btnBack" class="icon-btn hidden" data-action="back" aria-label="뒤로">←</button>
+        <h1 id="hdrTitle" class="header-title">중국어 병음 암기장</h1>
+        <span id="appStatusBadge" class="badge-loading">v5 로딩중</span>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnNewSet" class="btn btn-primary" data-action="open-new-set">+ 새 세트</button>
+        <button type="button" id="btnAddWord" class="btn btn-primary hidden" data-action="open-add-word">+ 단어 추가</button>
+      </div>
+    </header>
+
+    <!-- 0. HOME SCREEN -->
+    <section id="scr-home" class="screen scroll active">
+      <div class="home-wrap">
+        <button type="button" class="all-banner" data-action="open-all">
+          <div>
+            <span class="all-banner-tag">ALL</span>
+            <h2>전체 단어 학습</h2>
+            <p>전체 <span id="homeTotal">0</span>개 · 헷갈리는 단어 <span id="homeConf">0</span>개</p>
+          </div>
+          <div class="all-banner-ico">📚</div>
+        </button>
+        <h3 class="sec-title">단어 세트 (<span id="homeSetCnt">0</span>)</h3>
+        <div id="setsGrid" class="sets-grid"></div>
+      </div>
+    </section>
+
+    <!-- 1. SET DASHBOARD (6 STUDY MODES ONLY) -->
+    <section id="scr-dash" class="screen">
+      <div class="seg-bar">
+        <button type="button" id="tabAll" class="seg-btn on-all" data-action="tab-all">전체 <span id="dashAll" class="seg-cnt">0</span></button>
+        <button type="button" id="tabConf" class="seg-btn" data-action="tab-conf">헷갈리는 단어 <span id="dashConf" class="seg-cnt">0</span></button>
+      </div>
+      <div class="modes-grid">
+        <button type="button" class="mode-card" data-action="start-mode" data-id="list">
+          <div class="mode-ico" style="background:#eff6ff;">📋</div>
+          <div><h3>단어 목록</h3><p>뜻 가리고 외우기</p></div>
+        </button>
+        <button type="button" class="mode-card" data-action="start-mode" data-id="flashcard">
+          <div class="mode-ico" style="background:#eef2ff;">🃏</div>
+          <div><h3>카드 넘기기</h3><p>눌러서 뒤집고 옆으로 밀어 넘기기</p></div>
+        </button>
+        <button type="button" class="mode-card" data-action="start-mode" data-id="quiz-meaning">
+          <div class="mode-ico" style="background:#ecfdf5;">🎯</div>
+          <div><h3>뜻 고르기</h3><p>병음 보고 알맞은 뜻 고르기</p></div>
+        </button>
+        <button type="button" class="mode-card" data-action="start-mode" data-id="quiz-pinyin">
+          <div class="mode-ico" style="background:#f0fdfa;">🔤</div>
+          <div><h3>병음 고르기</h3><p>뜻 보고 알맞은 병음 고르기</p></div>
+        </button>
+        <button type="button" class="mode-card" data-action="start-mode" data-id="spelling">
+          <div class="mode-ico" style="background:#fffbeb;">⌨️</div>
+          <div><h3>병음 쓰기</h3><p>첫 글자 힌트 보고 병음 쓰기</p></div>
+        </button>
+        <button type="button" class="mode-card" data-action="start-mode" data-id="matching">
+          <div class="mode-ico" style="background:#fff1f2;">🧩</div>
+          <div><h3>매칭 게임</h3><p>병음과 뜻 짝 빨리 맞히기, 틀리면 +1초</p></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. WORD LIST -->
+    <section id="scr-list" class="screen">
+      <div class="toolbar">
+        <span style="font-size:0.88rem;font-weight:800;color:var(--muted);">총 <strong id="listCnt" style="color:var(--primary);">0</strong>개</span>
+        <button type="button" id="btnMaskAll" class="btn btn-soft" data-action="toggle-mask-all">🙈 뜻 모두 가리기</button>
+      </div>
+      <div id="wordGrid" class="word-grid"></div>
+    </section>
+
+    <!-- 3. FLASHCARD -->
+    <section id="scr-flashcard" class="screen">
+      <div class="study-bar">
+        <span id="fcProg" class="pill">1 / 1</span>
+        <div style="display:flex;gap:7px;">
+          <button type="button" class="icon-btn" data-action="fc-shuffle" title="섞기">🔀</button>
+          <button type="button" id="btnFcStar" class="icon-btn" data-action="fc-star" title="헷갈리는 단어">☆</button>
+        </div>
+      </div>
+      <div id="fcScene" class="fc-scene" data-action="fc-flip">
+        <div class="fc-inner">
+          <div class="fc-face">
+            <span class="fc-lbl">한어병음 · 눌러서 뒤집기</span>
+            <h2 id="fcFront" class="fc-txt"></h2>
+            <button type="button" class="btn btn-soft" data-action="fc-speak" style="color:var(--primary);background:var(--primary-soft);">🔊 발음 듣기</button>
+          </div>
+          <div class="fc-face fc-back">
+            <span class="fc-lbl">우리말 뜻</span>
+            <h2 id="fcBack" class="fc-txt"></h2>
+          </div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button type="button" class="btn btn-soft" data-action="fc-prev">← 이전</button>
+        <button type="button" class="btn btn-primary" data-action="fc-next">다음 →</button>
+      </div>
+    </section>
+
+    <!-- 4. QUIZ -->
+    <section id="scr-quiz" class="screen">
+      <div class="quiz-card">
+        <span id="quizProg" class="pill">1 / 1</span>
+        <h2 id="quizQ" class="quiz-q"></h2>
+        <button type="button" id="btnQuizSpeak" class="btn btn-soft hidden" data-action="quiz-speak" style="color:var(--primary);background:var(--primary-soft);">🔊 발음 듣기</button>
+      </div>
+      <div id="quizOpts" class="quiz-opts"></div>
+    </section>
+
+    <!-- 5. SPELLING -->
+    <section id="scr-spelling" class="screen">
+      <div class="study-bar" style="max-width:none;">
+        <span id="spellProg" class="pill">1 / 1</span>
+        <button type="button" id="btnToneMode" class="btn btn-soft" data-action="toggle-tone-mode">성조 무시</button>
+      </div>
+      <div class="spell-box">
+        <h2 id="spellMean" class="quiz-q"></h2>
+        <div id="spellHint" class="spell-hint"></div>
+        <div id="spellFb" class="spell-fb"></div>
+        <form id="spellForm" class="spell-form">
+          <input type="text" id="spellInp" class="inp" placeholder="예: ni3 hao3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="btn btn-soft" data-action="convert-spell">성조변환</button>
+          <button type="submit" class="btn btn-primary">확인</button>
+        </form>
+        <button type="button" data-action="spell-skip" style="font-size:0.82rem;font-weight:700;color:var(--muted);text-decoration:underline;padding:4px;">모르겠어요 (정답 보기)</button>
+      </div>
+      <div id="spellPad" class="keypad"></div>
+    </section>
+
+    <!-- 6. MATCHING -->
+    <section id="scr-matching" class="screen">
+      <div class="toolbar">
+        <span style="font-weight:800;font-size:0.94rem;">맞힌 짝 <strong id="matchProg" style="color:var(--primary);">0 / 6</strong></span>
+        <span id="matchTimer" style="font-family:ui-monospace,monospace;font-size:1.18rem;font-weight:800;color:var(--danger);transition:all 0.15s;">⏱ 0.0s</span>
+      </div>
+      <div id="matchGrid" class="match-grid"></div>
+    </section>
+  </div>
+
+  <!-- MODAL: SET CREATE / RENAME -->
+  <div id="setModal" class="modal" data-action="close-modal" data-id="setModal">
+    <div class="mbox sm">
+      <div class="mhead">
+        <h2 id="setModalTitle">새 세트 만들기</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" data-id="setModal">✕</button>
+      </div>
+      <form id="setForm" class="mbody">
+        <div>
+          <label for="inpSetName" class="lbl">세트 이름</label>
+          <input type="text" id="inpSetName" class="inp" required placeholder="예: 3과 취미와 여가">
+        </div>
+        <button type="submit" id="btnSetSave" class="btn btn-primary" style="width:100%;padding:12px;">만들기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD WORD (MANUAL + FREE OCR) -->
+  <div id="wordModal" class="modal" data-action="close-modal" data-id="wordModal">
+    <div class="mbox">
+      <div class="mhead">
+        <h2>단어 추가</h2>
+        <button type="button" class="icon-btn" data-action="close-modal" data-id="wordModal">✕</button>
+      </div>
+      <div id="targetSetWrap" style="padding:10px 18px 4px;flex-shrink:0;">
+        <label for="selTargetSet" class="lbl">저장할 세트</label>
+        <select id="selTargetSet" class="inp" style="padding:9px 11px;background:#fff;"></select>
+      </div>
+      <div class="mtabs">
+        <button type="button" id="tabManual" class="mtab on" data-action="add-tab" data-id="manual">직접 입력 (자동 추천)</button>
+        <button type="button" id="tabPhoto" class="mtab" data-action="add-tab" data-id="photo">사진으로 추가 (무료 OCR)</button>
+      </div>
+
+      <!-- TAB 1: MANUAL -->
+      <div id="paneManual" class="mbody">
+        <form id="manualForm" style="display:flex;flex-direction:column;gap:11px;">
+          <div>
+            <label for="inpPy" class="lbl">한어병음</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="inpPy" class="inp" required placeholder="성조 없이 입력 (예: nihao, xiexie)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;">
+              <button type="button" class="btn btn-soft" data-action="convert-manual" style="padding:9px 10px;font-size:0.78rem;">성조변환</button>
+            </div>
+            <div id="miniPad" class="tone-bar"></div>
+          </div>
+
+          <div id="sbox" class="sbox hidden">
+            <span style="font-size:0.8rem;font-weight:800;color:var(--primary);">✨ 혹시 이 단어인가요?</span>
+            <div id="sgrid" class="sgrid"></div>
+          </div>
+
+          <div>
+            <label for="inpMn" class="lbl">우리말 뜻</label>
+            <input type="text" id="inpMn" class="inp" required placeholder="예: 안녕하세요" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">단어 추가</button>
+        </form>
+      </div>
+
+      <!-- TAB 2: FREE CLIENT-SIDE OCR -->
+      <div id="panePhoto" class="mbody hidden">
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
+        <input id="galleryInput" type="file" accept="image/*" class="sr-only">
+
+        <div class="pgrid">
+          <label for="cameraInput" class="pbtn cam">
+            <span style="font-size:1.5rem;">📷</span>
+            <span>카메라로 찍기</span>
+          </label>
+          <label for="galleryInput" class="pbtn gal">
+            <span style="font-size:1.5rem;">🖼️</span>
+            <span>갤러리에서 선택</span>
+          </label>
+        </div>
+
+        <div class="opt-row">
+          <label for="chkOcrEnhance">
+            <input type="checkbox" id="chkOcrEnhance" checked style="width:16px;height:16px;accent-color:#4f46e5;">
+            <span>고대비 흑백 보정 (교과서·프린트 추천)</span>
+          </label>
+        </div>
+
+        <div id="pwrap" class="pwrap hidden">
+          <img id="pimg" alt="선택한 사진 미리보기">
+        </div>
+
+        <div id="ocrProgBox" class="ocr-prog hidden">
+          <div class="ocr-prog-top">
+            <span id="ocrStatusText">OCR 엔진 준비 중...</span>
+            <span id="ocrPctText">0%</span>
+          </div>
+          <div class="ocr-bar-bg">
+            <div id="ocrProgFill" class="ocr-bar-fill"></div>
+          </div>
+        </div>
+
+        <div id="ocrResultBox" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:0.82rem;font-weight:800;">추출된 단어 (<strong id="ocrCnt" style="color:var(--primary);">0</strong>개 선택)</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn btn-outline" data-action="ocr-add-row" style="padding:4px 9px;font-size:0.74rem;">+ 빈 줄 추가</button>
+              <button type="button" data-action="ocr-reset" style="font-size:0.76rem;font-weight:700;color:var(--muted);">초기화</button>
+            </div>
+          </div>
+
+          <div id="ocrList" style="display:flex;flex-direction:column;gap:7px;max-height:210px;overflow-y:auto;"></div>
+
+          <details id="ocrRawWrap" class="raw-details hidden">
+            <summary>인식된 원문 보기</summary>
+            <pre id="ocrRawText" class="raw-pre"></pre>
+          </details>
+
+          <button type="button" class="btn btn-primary" data-action="ocr-save" style="width:100%;padding:12px;">선택한 단어 모두 추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div id="confirmModal" class="modal" data-action="close-modal" data-id="confirmModal">
+    <div class="mbox sm">
+      <div class="mbody" style="text-align:center;padding:22px 18px;">
+        <div style="font-size:1.8rem;">⚠️</div>
+        <h3 id="cfTitle" style="margin:0;font-size:1.02rem;font-weight:800;">삭제할까요?</h3>
+        <p id="cfMsg" style="margin:0;font-size:0.84rem;color:var(--muted);"></p>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button type="button" class="btn btn-soft" data-action="close-modal" data-id="confirmModal" style="flex:1;">취소</button>
+          <button type="button" class="btn btn-danger" data-action="confirm-ok" style="flex:1;">삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. Global error banner */
+      window.onerror = function (msg) {
+        var b = document.getElementById('errBanner');
+        if (b) { b.style.display = 'block'; b.textContent = '오류 발생: ' + msg; }
+      };
+
+      /* 2. Status Badge immediately confirms JS is alive */
+      var statusBadge = document.getElementById('appStatusBadge');
+      if (statusBadge) {
+        statusBadge.textContent = 'v5 정상';
+        statusBadge.className = 'badge-ok';
+      }
+
+      var $ = function (id) { return document.getElementById(id); };
+      var STORE_KEY = 'cn_voca_v5';
+      var LEGACY_KEYS = ['cn_voca_v4', 'cn_voca_v3', 'cn_pinyin_v4_store'];
+
+      /* 3. Starter Sets (2 High School Chinese Conversation Sets, 8 words each = 16 words) */
+      var DEFAULT_SETS = [
+        {
+          id: 's1',
+          name: '1과 인사와 소개',
+          words: [
+            { id: 'w1', pinyin: 'nǐ hǎo', meaning: '안녕하세요', tts: '你好', confusing: false },
+            { id: 'w2', pinyin: 'zàijiàn', meaning: '안녕히 가세요', tts: '再见', confusing: false },
+            { id: 'w3', pinyin: 'xièxie', meaning: '감사합니다', tts: '谢谢', confusing: false },
+            { id: 'w4', pinyin: 'bú kèqi', meaning: '천만에요', tts: '不客气', confusing: false },
+            { id: 'w5', pinyin: 'duìbuqǐ', meaning: '죄송합니다', tts: '对不起', confusing: false },
+            { id: 'w6', pinyin: 'méi guānxi', meaning: '괜찮아요', tts: '没关系', confusing: false },
+            { id: 'w7', pinyin: 'wǒ jiào', meaning: '저는 ~라고 해요', tts: '我叫', confusing: false },
+            { id: 'w8', pinyin: 'hěn gāoxìng', meaning: '매우 반가워요', tts: '很高兴', confusing: false }
+          ]
+        },
+        {
+          id: 's2',
+          name: '2과 학교와 일상',
+          words: [
+            { id: 'w9', pinyin: 'lǎoshī', meaning: '선생님', tts: '老师', confusing: false },
+            { id: 'w10', pinyin: 'tóngxué', meaning: '학우·반 친구', tts: '同学', confusing: false },
+            { id: 'w11', pinyin: 'xuéxí', meaning: '공부하다', tts: '学习', confusing: false },
+            { id: 'w12', pinyin: 'Hànyǔ', meaning: '중국어', tts: '汉语', confusing: false },
+            { id: 'w13', pinyin: 'xǐhuan', meaning: '좋아하다', tts: '喜欢', confusing: false },
+            { id: 'w14', pinyin: 'chī fàn', meaning: '밥을 먹다', tts: '吃饭', confusing: false },
+            { id: 'w15', pinyin: 'hē shuǐ', meaning: '물을 마시다', tts: '喝水', confusing: false },
+            { id: 'w16', pinyin: 'mǎi dōngxi', meaning: '물건을 사다', tts: '买东西', confusing: false }
+          ]
+        }
+      ];
+
+      /* 4. Built-in Offline High School Chinese Dictionary (155+ entries: [pinyin, meaning, hidden tts]) */
+      var RAW_DICT = [
+        // 인사 & 예절
+        ['nǐ hǎo', '안녕하세요', '你好'], ['nín hǎo', '안녕하세요 (존칭)', '您好'], ['nǐmen hǎo', '여러분 안녕하세요', '你们好'],
+        ['nǐ hǎo ma', '잘 지내나요?', '你好吗'], ['zǎoshang hǎo', '좋은 아침이에요', '早上好'], ['wǎnshang hǎo', '좋은 저녁이에요', '晚上好'],
+        ['wǎn\'ān', '안녕히 주무세요', '晚安'], ['zàijiàn', '안녕히 가세요 / 또 봐요', '再见'], ['míngtiān jiàn', '내일 봐요', '明天见'],
+        ['xièxie', '감사합니다', '谢谢'], ['bú kèqi', '천만에요', '不客气'], ['duìbuqǐ', '죄송합니다', '对不起'],
+        ['méi guānxi', '괜찮아요', '没关系'], ['qǐngwèn', '실례지만 여쭤볼게요', '请问'], ['qǐng jìn', '들어오세요', '请进'],
+        ['qǐng zuò', '앉으세요', '请坐'], ['huānyíng', '환영합니다', '欢迎'], ['bù hǎoyìsi', '죄송해요 / 미안해요', '不好意思'],
+        // 자기소개 & 인칭 & 국가
+        ['wǒ', '나 / 저', '我'], ['nǐ', '너 / 당신', '你'], ['tā', '그 / 그녀', '他'], ['wǒmen', '우리', '我们'],
+        ['wǒ jiào', '저는 ~라고 해요', '我叫'], ['xìng', '성이 ~이다', '姓'], ['míngzi', '이름', '名字'],
+        ['rènshi', '알게 되다', '认识'], ['hěn gāoxìng', '매우 반가워요', '很高兴'], ['rènshi nǐ hěn gāoxìng', '만나서 반가워요', '认识你很高兴'],
+        ['Hánguó', '한국', '韩国'], ['Hánguórén', '한국 사람', '韩国人'], ['Zhōngguó', '중국', '中国'],
+        ['Zhōngguórén', '중국 사람', '中国人'], ['Měiguó', '미국', '美国'], ['Rìběn', '일본', '日本'], ['Běijīng', '베이징', '北京'], ['Shǒu\'ěr', '서울', '首尔'],
+        // 가족
+        ['jiā', '집 / 가족', '家'], ['jiārén', '가족', '家人'], ['bàba', '아빠', '爸爸'], ['māma', '엄마', '妈妈'],
+        ['gēge', '오빠 / 형', '哥哥'], ['jiějie', '언니 / 누나', '姐姐'], ['dìdi', '남동생', '弟弟'], ['mèimei', '여동생', '妹妹'],
+        ['yéye', '할아버지', '爷爷'], ['nǎinai', '할머니', '奶奶'], ['háizi', '아이', '孩子'],
+        // 숫자 & 양사
+        ['líng', '영 (0)', '零'], ['yī', '하나 (1)', '一'], ['èr', '둘 (2)', '二'], ['sān', '셋 (3)', '三'],
+        ['sì', '넷 (4)', '四'], ['wǔ', '다섯 (5)', '五'], ['liù', '여섯 (6)', '六'], ['qī', '일곱 (7)', '七'],
+        ['bā', '여덟 (8)', '八'], ['jiǔ', '아홉 (9)', '九'], ['shí', '열 (10)', '十'], ['bǎi', '백 (100)', '百'],
+        ['qiān', '천 (1000)', '千'], ['liǎng', '둘 (수량)', '两'], ['gè', '개 / 명 (양사)', '个'], ['suì', '살 (나이)', '岁'], ['duō dà', '몇 살이에요?', '多大'],
+        // 학교 & 공부
+        ['xuéxiào', '학교', '学校'], ['lǎoshī', '선생님', '老师'], ['xuésheng', '학생', '学生'], ['gāozhōngshēng', '고등학생', '高中生'],
+        ['tóngxué', '학우 / 반 친구', '同学'], ['péngyou', '친구', '朋友'], ['xuéxí', '공부하다', '学习'], ['Hànyǔ', '중국어', '汉语'],
+        ['Zhōngwén', '중국어', '中文'], ['Yīngyǔ', '영어', '英语'], ['Hányǔ', '한국어', '韩语'], ['shū', '책', '书'],
+        ['bǐ', '펜 / 붓', '笔'], ['jiàoshì', '교실', '教室'], ['túshūguǎn', '도서관', '图书馆'], ['kǎoshì', '시험', '考试'], ['zuòyè', '숙제', '作业'],
+        // 음식 & 음료
+        ['chī', '먹다', '吃'], ['chī fàn', '밥을 먹다', '吃饭'], ['hǎochī', '맛있다', '好吃'], ['hē', '마시다', '喝'],
+        ['hē shuǐ', '물을 마시다', '喝水'], ['hē chá', '차를 마시다', '喝茶'], ['shuǐ', '물', '水'], ['chá', '차', '茶'],
+        ['kāfēi', '커피', '咖啡'], ['niúnǎi', '우유', '牛奶'], ['guǒzhī', '주스', '果汁'], ['mǐfàn', '쌀밥', '米饭'],
+        ['miàntiáo', '국수 / 면', '面条'], ['jiǎozi', '만두', '饺子'], ['bāozi', '찐빵 / 만두', '包子'], ['miànbāo', '빵', '面包'],
+        ['shuǐguǒ', '과일', '水果'], ['píngguǒ', '사과', '苹果'], ['xīguā', '수박', '西瓜'], ['cài', '요리 / 채소', '菜'],
+        // 쇼핑 & 돈
+        ['mǎi', '사다', '买'], ['mài', '팔다', '卖'], ['mǎi dōngxi', '물건을 사다', '买东西'], ['dōngxi', '물건', '东西'],
+        ['duōshao', '얼마 / 몇', '多少'], ['qián', '돈', '钱'], ['duōshao qián', '얼마인가요?', '多少钱'],
+        ['guì', '비싸다', '贵'], ['tài guì le', '너무 비싸요', '太贵了'], ['piányi', '싸다', '便宜'], ['yīfu', '옷', '衣服'], ['kuài', '위안 (화폐 단위)', '块'],
+        // 시간 & 요일
+        ['jīntiān', '오늘', '今天'], ['míngtiān', '내일', '明天'], ['zuótiān', '어제', '昨天'], ['xiànzài', '지금', '现在'],
+        ['shíjiān', '시간', '时间'], ['xīngqī', '요일 / 주', '星期'], ['xīngqītiān', '일요일', '星期天'], ['zhōumò', '주말', '周末'],
+        ['nián', '년', '年'], ['yuè', '월 / 달', '月'], ['hào', '일 (날짜)', '号'], ['shēngrì', '생일', '生日'],
+        ['jǐ diǎn', '몇 시', '几点'], ['diǎn', '시 (시간)', '点'], ['fēn', '분', '分'], ['zǎoshang', '아침', '早上'], ['zhōngwǔ', '점심', '中午'], ['wǎnshang', '저녁', '晚上'],
+        // 날씨 & 계절
+        ['tiānqì', '날씨', '天气'], ['lěng', '춥다', '冷'], ['rè', '덥다', '热'], ['nuǎnhuo', '따뜻하다', '暖和'],
+        ['liángkuai', '시원하다', '凉快'], ['xià yǔ', '비가 오다', '下雨'], ['xià xuě', '눈이 오다', '下雪'],
+        ['chūntiān', '봄', '春天'], ['xiàtiān', '여름', '夏天'], ['qiūtiān', '가을', '秋天'], ['dōngtiān', '겨울', '冬天'],
+        // 취미 & 여가
+        ['xǐhuan', '좋아하다', '喜欢'], ['ài', '사랑하다', '爱'], ['àihào', '취미', '爱好'], ['diànyǐng', '영화', '电影'],
+        ['kàn diànyǐng', '영화를 보다', '看电影'], ['yīnyuè', '음악', '음악'], ['tīng yīnyuè', '음악을 듣다', '听音乐'],
+        ['yùndòng', '운동', '运动'], ['dǎ lánqiú', '농구하다', '打篮球'], ['tī zúqiú', '축구하다', '踢足球'],
+        ['lǚyóu', '여행하다', '旅游'], ['chànggē', '노래하다', '唱歌'], ['yóuyǒng', '수영하다', '游泳'], ['shǒujī', '휴대폰', '手机'], ['diànnǎo', '컴퓨터', '电脑'],
+        // 기본 동사
+        ['shì', '~이다', '是'], ['bú shì', '~이 아니다', '不是'], ['yǒu', '있다', '有'], ['méiyǒu', '없다', '没有'],
+        ['qù', '가다', '去'], ['lái', '오다', '来'], ['huí', '돌아가다', '回'], ['huí jiā', '집에 가다', '回家'],
+        ['kàn', '보다', '看'], ['kànshū', '책을 읽다', '看书'], ['tīng', '듣다', '听'], ['shuō', '말하다', '说'],
+        ['xiě', '쓰다', '写'], ['dú', '읽다', '读'], ['zuò', '하다 / 만들다', '做'], ['xiǎng', '~하고 싶다 / 생각하다', '想'],
+        ['yào', '원하다 / ~하려고 하다', '要'], ['huì', '~할 줄 알다', '会'], ['néng', '~할 수 있다', '能'], ['shuìjiào', '잠을 자다', '睡觉'], ['qǐchuáng', '일어나다', '起床'],
+        // 형용사 & 부사 & 의문사
+        ['hěn', '매우', '很'], ['tài', '너무', '太'], ['dōu', '모두', '都'], ['yě', '~도 역시', '也'],
+        ['hǎo', '좋다', '好'], ['dà', '크다', '大'], ['xiǎo', '작다', '小'], ['duō', '많다', '多'], ['shǎo', '적다', '少'],
+        ['piàoliang', '예쁘다', '漂亮'], ['kě\'ài', '귀엽다', '可爱'], ['máng', '바쁘다', '忙'], ['lèi', '피곤하다', '累'], ['gāoxìng', '기쁘다', '高兴'],
+        ['shénme', '무엇', '什么'], ['zěnme', '어떻게', '怎么'], ['zěnmeyàng', '어때요?', '怎么样'],
+        ['nǎlǐ', '어디', '哪里'], ['nǎr', '어디', '哪儿'], ['shéi', '누구', '谁'], ['wèishénme', '왜', '为什么']
+      ];
+
+      var TONES = ['ā','á','ǎ','à','ē','é','ě','è','ī','í','ǐ','ì','ō','ó','ǒ','ò','ū','ú','ǔ','ù','ǖ','ǘ','ǚ','ǜ'];
+      var TMAP = {
+        a:['ā','á','ǎ','à'], e:['ē','é','ě','è'], i:['ī','í','ǐ','ì'], o:['ō','ó','ǒ','ò'], u:['ū','ú','ǔ','ù'], 'ü':['ǖ','ǘ','ǚ','ǜ'],
+        A:['Ā','Á','Ǎ','À'], E:['Ē','É','Ě','È'], I:['Ī','Í','Ǐ','Ì'], O:['Ō','Ó','Ǒ','Ò'], U:['Ū','Ú','Ǔ','Ù'], 'Ü':['Ǖ','Ǘ','Ǚ','Ǜ']
+      };
+
+      /* 5. Utilities */
+      function noHanzi(s) {
+        return String(s || '').replace(/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/g, '').replace(/\s{2,}/g, ' ').trim();
+      }
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+      }
+      function shuffle(arr) {
+        var r = arr.slice();
+        for (var i = r.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = r[i]; r[i] = r[j]; r[j] = t;
+        }
+        return r;
+      }
+      function numToTone(str) {
+        var s = String(str || '')
+          .replace(/u:/gi, function (m) { return m[0] === 'U' ? 'Ü' : 'ü'; })
+          .replace(/v/g, 'ü')
+          .replace(/V/g, 'Ü');
+        return s.replace(/([a-zA-ZüÜ]+)([1-5])/g, function (_, syl, n) {
+          var t = parseInt(n, 10);
+          if (t === 5) return syl;
+          var lo = syl.toLowerCase();
+          var p = -1;
+          if (lo.indexOf('a') >= 0) p = lo.indexOf('a');
+          else if (lo.indexOf('e') >= 0) p = lo.indexOf('e');
+          else if (lo.indexOf('ou') >= 0) p = lo.indexOf('o');
+          else {
+            for (var i = lo.length - 1; i >= 0; i--) {
+              if ('iouü'.indexOf(lo[i]) >= 0) { p = i; break; }
+            }
+          }
+          if (p < 0) return syl;
+          var ch = syl[p];
+          var rep = TMAP[ch] ? TMAP[ch][t - 1] : ch;
+          return syl.slice(0, p) + rep + syl.slice(p + 1);
+        });
+      }
+      function stripTone(s) {
+        var m = {
+          'ā':'a','á':'a','ǎ':'a','à':'a','ă':'a','ä':'a',
+          'ē':'e','é':'e','ě':'e','è':'e',
+          'ī':'i','í':'i','ǐ':'i','ì':'i',
+          'ō':'o','ó':'o','ǒ':'o','ò':'o',
+          'ū':'u','ú':'u','ǔ':'u','ù':'u',
+          'ǖ':'v','ǘ':'v','ǚ':'v','ǜ':'v','ü':'v'
+        };
+        return String(s || '').toLowerCase()
+          .replace(/[āáǎàăäēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, function (c) { return m[c] || c; })
+          .replace(/[^a-z]/g, '');
+      }
+      function normStrict(s) {
+        return numToTone(s).toLowerCase().replace(/['’\s]/g, '');
+      }
+      function normKr(s) {
+        return String(s || '').replace(/[^가-힣0-9]/g, '');
+      }
+
+      // Build indexed offline dictionary
+      var DICT = RAW_DICT.map(function (row) {
+        var py = row[0], mn = row[1], tts = row[2];
+        // Fix accidental Korean typo in yinyue tts if any
+        if (py === 'yīnyuè') tts = '音乐';
+        return {
+          key: stripTone(py),
+          keyU: stripTone(py).replace(/v/g, 'u'),
+          kr: normKr(mn),
+          pinyin: py,
+          meaning: mn,
+          tts: tts
+        };
+      });
+
+      /* 6. App State */
+      var state = { sets: [] };
+      var scr = 'home';
+      var curSetId = null;
+      var tabMode = 'all';
+      var editSetId = null;
+      var pool = [];
+      var idx = 0;
+      var okCnt = 0;
+      var quizType = 'meaning';
+      var maskAll = false;
+      var strictTone = false;
+      var pendTts = '';
+      var ocrItems = [];
+      var cfCb = null;
+      var toastT = null;
+      var mTimer = null, mMs = 0, mTotal = 0, mFound = 0, mFirst = null, mBusy = false;
+      var didSwipe = false;
+      var tesseractPromise = null;
+
+      /* 7. Storage & Migration (cn_voca_v4 / cn_voca_v3 / cn_pinyin_v4_store -> cn_voca_v5) */
+      function sanitizeSets(rawObj) {
+        if (!rawObj) return null;
+        var outSets = [];
+        if (Array.isArray(rawObj.sets)) {
+          // Format A: { sets: [{ id, name, words: [...] }] }
+          if (rawObj.sets.some(function (s) { return s && Array.isArray(s.words); })) {
+            outSets = rawObj.sets.filter(function (s) { return s && s.id && s.name; }).map(function (s) {
+              return {
+                id: String(s.id),
+                name: noHanzi(s.name) || '단어 세트',
+                words: Array.isArray(s.words) ? s.words.filter(function (w) { return w && w.pinyin && w.meaning; }).map(function (w, i) {
+                  return {
+                    id: String(w.id || ('w_' + Date.now() + '_' + i)),
+                    pinyin: noHanzi(w.pinyin),
+                    meaning: noHanzi(w.meaning),
+                    tts: String(w.tts || ''),
+                    confusing: !!(w.confusing || w.isWrong)
+                  };
+                }).filter(function (w) { return w.pinyin && w.meaning; }) : []
+              };
+            });
+          } else if (Array.isArray(rawObj.words)) {
+            // Format B: { sets: [{id, name}], words: [{setId, ...}] }
+            outSets = rawObj.sets.filter(function (s) { return s && s.id && s.name; }).map(function (s) {
+              var sw = rawObj.words.filter(function (w) { return w && w.setId === s.id && w.pinyin && w.meaning; }).map(function (w, i) {
+                return {
+                  id: String(w.id || ('w_' + Date.now() + '_' + i)),
+                  pinyin: noHanzi(w.pinyin),
+                  meaning: noHanzi(w.meaning),
+                  tts: String(w.tts || ''),
+                  confusing: !!(w.confusing || w.isWrong)
+                };
+              }).filter(function (w) { return w.pinyin && w.meaning; });
+              return { id: String(s.id), name: noHanzi(s.name) || '단어 세트', words: sw };
+            });
+          }
+        }
+        return outSets.length ? outSets : null;
+      }
+
+      function loadStore() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            var parsed = sanitizeSets(JSON.parse(raw));
+            if (parsed) { state.sets = parsed; return; }
+          }
+          // Try migrating from previous versions
+          for (var i = 0; i < LEGACY_KEYS.length; i++) {
+            var oldRaw = localStorage.getItem(LEGACY_KEYS[i]);
+            if (oldRaw) {
+              var migrated = sanitizeSets(JSON.parse(oldRaw));
+              if (migrated) {
+                state.sets = migrated;
+                saveStore();
+                return;
+              }
+            }
+          }
+        } catch (e) {}
+        state = { sets: JSON.parse(JSON.stringify(DEFAULT_SETS)) };
+        saveStore();
+      }
+
+      function saveStore() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      /* Data Helpers */
+      function allWords() {
+        var out = [];
+        state.sets.forEach(function (s) { s.words.forEach(function (w) { out.push(w); }); });
+        return out;
+      }
+      function scopeWords() {
+        if (!curSetId) return allWords();
+        var s = state.sets.find(function (x) { return x.id === curSetId; });
+        return s ? s.words.slice() : [];
+      }
+      function activeWords() {
+        var a = scopeWords();
+        return tabMode === 'conf' ? a.filter(function (w) { return w.confusing; }) : a;
+      }
+      function findWord(id) {
+        for (var i = 0; i < state.sets.length; i++) {
+          var w = state.sets[i].words.find(function (x) { return x.id === id; });
+          if (w) return { set: state.sets[i], word: w };
+        }
+        return null;
+      }
+      function markConf(id) {
+        var r = findWord(id);
+        if (r && !r.word.confusing) { r.word.confusing = true; saveStore(); }
+      }
+
+      /* TTS, Toast & Modals */
+      function speak(w) {
+        if (!w || !('speechSynthesis' in window)) {
+          toast('이 기기에서는 발음 듣기를 지원하지 않습니다.');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          var text = w.tts || w.pinyin;
+          if (!text) return;
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-CN';
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function toast(m) {
+        var el = $('toast');
+        if (!el) return;
+        if (toastT) clearTimeout(toastT);
+        el.textContent = m;
+        el.classList.add('show');
+        toastT = setTimeout(function () { el.classList.remove('show'); }, 2300);
+      }
+
+      function openModal(id) { var el = $(id); if (el) el.classList.add('open'); }
+      function closeModal(id) { var el = $(id); if (el) el.classList.remove('open'); }
+      function isAnyModalOpen() { return !!document.querySelector('.modal.open'); }
+      function askConfirm(title, msg, cb) {
+        $('cfTitle').textContent = title;
+        $('cfMsg').textContent = msg;
+        cfCb = cb;
+        openModal('confirmModal');
+      }
+
+      /* Navigation */
+      function stopMatch() { if (mTimer) { clearInterval(mTimer); mTimer = null; } }
+      function showScr(id, title, cfg) {
+        stopMatch();
+        scr = id;
+        document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+        $('scr-' + id).classList.add('active');
+        $('hdrTitle').textContent = title;
+        $('btnBack').classList.toggle('hidden', !cfg.back);
+        $('btnNewSet').classList.toggle('hidden', !cfg.newSet);
+        $('btnAddWord').classList.toggle('hidden', !cfg.addW);
+        if (statusBadge) statusBadge.classList.toggle('hidden', !!cfg.back);
+      }
+      function goHome() {
+        curSetId = null;
+        renderHome();
+        showScr('home', '중국어 병음 암기장', { newSet: 1 });
+      }
+      function openDash(setId) {
+        curSetId = setId;
+        var title = '전체 단어 학습';
+        if (setId) {
+          var s = state.sets.find(function (x) { return x.id === setId; });
+          title = s ? s.name : '단어 세트';
+        }
+        updateDash();
+        showScr('dash', title, { back: 1, addW: 1 });
+      }
+
+      /* Render Home */
+      function renderHome() {
+        var all = allWords();
+        $('homeTotal').textContent = all.length;
+        $('homeConf').textContent = all.filter(function (w) { return w.confusing; }).length;
+        $('homeSetCnt').textContent = state.sets.length;
+        var g = $('setsGrid');
+        if (!state.sets.length) {
+          g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:#64748b;font-weight:700;">세트가 없습니다. + 새 세트를 눌러 만들어보세요.</div>';
+          return;
+        }
+        g.innerHTML = state.sets.map(function (s) {
+          var cf = s.words.filter(function (w) { return w.confusing; }).length;
+          return '<div class="set-card" data-action="open-set" data-id="' + esc(s.id) + '">' +
+            '<div class="set-card-left"><div class="set-ico">📁</div><div class="set-info">' +
+            '<h4 class="set-name">' + esc(noHanzi(s.name)) + '</h4>' +
+            '<p class="set-meta">단어 ' + s.words.length + '개 · 헷갈림 ' + cf + '개</p>' +
+            '</div></div>' +
+            '<div class="set-acts">' +
+            '<button type="button" class="mini-btn" data-action="rename-set" data-id="' + esc(s.id) + '" title="이름 수정">✏️</button>' +
+            '<button type="button" class="mini-btn" data-action="del-set" data-id="' + esc(s.id) + '" title="삭제">🗑️</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      function updateDash() {
+        var sc = scopeWords();
+        $('dashAll').textContent = sc.length;
+        $('dashConf').textContent = sc.filter(function (w) { return w.confusing; }).length;
+        $('tabAll').className = 'seg-btn' + (tabMode === 'all' ? ' on-all' : '');
+        $('tabConf').className = 'seg-btn' + (tabMode === 'conf' ? ' on-conf' : '');
+      }
+
+      /* Start 6 Modes */
+      function startMode(m) {
+        var list = activeWords();
+        if (!list.length) { toast('학습할 단어가 없습니다.'); return; }
+        if ((m === 'quiz-meaning' || m === 'quiz-pinyin') && allWords().length < 2) {
+          toast('객관식 퀴즈는 단어가 2개 이상 필요합니다.');
+          return;
+        }
+        if (m === 'matching' && list.length < 2) {
+          toast('매칭 게임은 2개 이상 필요합니다.');
+          return;
+        }
+        idx = 0;
+        okCnt = 0;
+        if (m === 'list') {
+          pool = list;
+          maskAll = false;
+          $('btnMaskAll').textContent = '🙈 뜻 모두 가리기';
+          renderList();
+          showScr('list', '단어 목록', { back: 1, addW: 1 });
+        } else if (m === 'flashcard') {
+          pool = shuffle(list);
+          $('fcScene').classList.remove('flipped');
+          renderFc();
+          showScr('flashcard', '카드 넘기기', { back: 1 });
+        } else if (m === 'quiz-meaning' || m === 'quiz-pinyin') {
+          quizType = m === 'quiz-meaning' ? 'meaning' : 'pinyin';
+          pool = shuffle(list);
+          renderQuiz();
+          showScr('quiz', quizType === 'meaning' ? '뜻 고르기' : '병음 고르기', { back: 1 });
+        } else if (m === 'spelling') {
+          pool = shuffle(list);
+          renderSpell();
+          showScr('spelling', '병음 쓰기', { back: 1 });
+        } else if (m === 'matching') {
+          pool = shuffle(list);
+          showScr('matching', '매칭 게임', { back: 1 });
+          startMatch();
+        }
+      }
+
+      /* Mode 1: List */
+      function renderList() {
+        $('listCnt').textContent = pool.length;
+        $('wordGrid').innerHTML = pool.length ? pool.map(function (w) {
+          return '<div class="word-row">' +
+            '<div class="word-main" data-action="toggle-one-mask">' +
+            '<div class="word-py">' + esc(noHanzi(w.pinyin)) + '</div>' +
+            '<div class="word-mn' + (maskAll ? ' masked' : '') + '">' + esc(noHanzi(w.meaning)) + '</div>' +
+            '</div>' +
+            '<div class="set-acts">' +
+            '<button type="button" class="mini-btn" data-action="speak-word" data-id="' + esc(w.id) + '" title="발음 듣기">🔊</button>' +
+            '<button type="button" class="mini-btn" data-action="star-word" data-id="' + esc(w.id) + '" title="헷갈리는 단어">' + (w.confusing ? '⭐' : '☆') + '</button>' +
+            '<button type="button" class="mini-btn" data-action="del-word" data-id="' + esc(w.id) + '" title="삭제">🗑️</button>' +
+            '</div></div>';
+        }).join('') : '<div style="grid-column:1/-1;text-align:center;padding:36px;color:#64748b;font-weight:700;">표시할 단어가 없습니다.</div>';
+      }
+
+      /* Mode 2: Flashcard */
+      function renderFc() {
+        var w = pool[idx];
+        if (!w) return;
+        $('fcProg').textContent = (idx + 1) + ' / ' + pool.length;
+        $('fcFront').textContent = noHanzi(w.pinyin);
+        $('fcBack').textContent = noHanzi(w.meaning);
+        $('btnFcStar').textContent = w.confusing ? '⭐' : '☆';
+      }
+      function fcNext() {
+        if (idx < pool.length - 1) {
+          $('fcScene').classList.remove('flipped');
+          setTimeout(function () { idx++; renderFc(); }, 110);
+        } else {
+          toast('카드 학습 완료!');
+          openDash(curSetId);
+        }
+      }
+      function fcPrev() {
+        if (idx > 0) {
+          $('fcScene').classList.remove('flipped');
+          setTimeout(function () { idx--; renderFc(); }, 110);
+        }
+      }
+
+      /* Mode 3 & 4: Quiz */
+      function renderQuiz() {
+        var w = pool[idx];
+        var isM = quizType === 'meaning';
+        $('quizProg').textContent = (idx + 1) + ' / ' + pool.length;
+        $('quizQ').textContent = noHanzi(isM ? w.pinyin : w.meaning);
+        $('btnQuizSpeak').classList.toggle('hidden', !isM);
+
+        var seen = {};
+        seen[(isM ? w.meaning : w.pinyin).trim()] = true;
+        var dist = [];
+        shuffle(allWords()).forEach(function (x) {
+          if (dist.length >= 3 || x.id === w.id) return;
+          var label = (isM ? x.meaning : x.pinyin).trim();
+          if (!seen[label]) { seen[label] = true; dist.push(x); }
+        });
+
+        var opts = shuffle([w].concat(dist));
+        $('quizOpts').innerHTML = opts.map(function (o) {
+          return '<button type="button" class="quiz-opt" data-action="quiz-ans" data-id="' + esc(o.id) + '">' + esc(noHanzi(isM ? o.meaning : o.pinyin)) + '</button>';
+        }).join('');
+      }
+
+      /* Mode 5: Spelling */
+      function renderSpell() {
+        var w = pool[idx];
+        $('spellProg').textContent = (idx + 1) + ' / ' + pool.length;
+        $('spellMean').textContent = noHanzi(w.meaning);
+        var hint = noHanzi(w.pinyin).split(/\s+/).map(function (p) {
+          return p.length <= 1 ? p : p[0] + '_'.repeat(Math.min(p.length - 1, 4));
+        }).join(' ');
+        $('spellHint').textContent = hint + ' (' + w.pinyin.replace(/\s/g, '').length + '자)';
+        $('spellFb').textContent = '';
+        var inp = $('spellInp');
+        inp.value = '';
+        inp.className = 'inp';
+        setTimeout(function () { inp.focus(); }, 60);
+      }
+      function nextSpell() {
+        idx++;
+        if (idx < pool.length) renderSpell();
+        else { toast('병음 쓰기 완료! (' + okCnt + '/' + pool.length + ')'); openDash(curSetId); }
+      }
+
+      /* Mode 6: Matching */
+      function startMatch() {
+        var sub = pool.slice(0, 6);
+        mTotal = sub.length;
+        mFound = 0;
+        mFirst = null;
+        mBusy = false;
+        mMs = 0;
+        $('matchProg').textContent = '0 / ' + mTotal;
+        $('matchTimer').textContent = '⏱ 0.0s';
+        $('matchTimer').classList.remove('timer-flash');
+
+        var cards = [];
+        sub.forEach(function (w) {
+          cards.push({ id: w.id, tp: 'p', txt: noHanzi(w.pinyin) });
+          cards.push({ id: w.id, tp: 'm', txt: noHanzi(w.meaning) });
+        });
+        cards = shuffle(cards);
+
+        var g = $('matchGrid');
+        var land = window.innerWidth >= 720 && window.innerWidth > window.innerHeight;
+        var n = cards.length;
+        if (n <= 4) { g.style.gridTemplateColumns = 'repeat(2,1fr)'; g.style.gridTemplateRows = 'repeat(2,1fr)'; }
+        else if (n <= 6) { g.style.gridTemplateColumns = land ? 'repeat(3,1fr)' : 'repeat(2,1fr)'; g.style.gridTemplateRows = land ? 'repeat(2,1fr)' : 'repeat(3,1fr)'; }
+        else if (n <= 8) { g.style.gridTemplateColumns = land ? 'repeat(4,1fr)' : 'repeat(2,1fr)'; g.style.gridTemplateRows = land ? 'repeat(2,1fr)' : 'repeat(4,1fr)'; }
+        else { g.style.gridTemplateColumns = land ? 'repeat(4,1fr)' : 'repeat(3,1fr)'; g.style.gridTemplateRows = land ? 'repeat(3,1fr)' : 'repeat(4,1fr)'; }
+
+        g.innerHTML = cards.map(function (c, i) {
+          return '<button type="button" class="mcard" data-action="match-pick" data-id="' + esc(c.id) + '" data-tp="' + c.tp + '" data-idx="' + i + '">' + esc(c.txt) + '</button>';
+        }).join('');
+
+        stopMatch();
+        mTimer = setInterval(function () {
+          mMs += 100;
+          $('matchTimer').textContent = '⏱ ' + (mMs / 1000).toFixed(1) + 's';
+        }, 100);
+      }
+
+      /* Tone Keypads */
+      function buildPads() {
+        var html = TONES.map(function (c) {
+          return '<button type="button" class="tkey" data-action="ins-tone" data-id="' + c + '">' + c + '</button>';
+        }).join('');
+        $('spellPad').innerHTML = html;
+        $('miniPad').innerHTML = html;
+      }
+
+      /* Add Word Modal & Offline Suggestions */
+      function openAddModal() {
+        if (!state.sets.length) { toast('먼저 세트를 만들어 주세요.'); return; }
+        var sel = $('selTargetSet');
+        sel.innerHTML = state.sets.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(noHanzi(s.name)) + '</option>';
+        }).join('');
+        if (curSetId) sel.value = curSetId;
+        $('targetSetWrap').classList.toggle('hidden', !!curSetId);
+
+        pendTts = '';
+        $('inpPy').value = '';
+        $('inpMn').value = '';
+        renderSuggest([]);
+        resetOcr();
+        switchAddTab('manual');
+        openModal('wordModal');
+      }
+
+      function switchAddTab(t) {
+        var isM = t === 'manual';
+        $('tabManual').classList.toggle('on', isM);
+        $('tabPhoto').classList.toggle('on', !isM);
+        $('paneManual').classList.toggle('hidden', !isM);
+        $('panePhoto').classList.toggle('hidden', isM);
+      }
+
+      function renderSuggest(items) {
+        var list = (items || []).slice(0, 5);
+        $('sbox').classList.toggle('hidden', !list.length);
+        $('sgrid').innerHTML = list.map(function (it) {
+          return '<button type="button" class="schip" data-action="pick-suggest" data-py="' + esc(it.pinyin) + '" data-mn="' + esc(it.meaning) + '" data-tts="' + esc(it.tts || '') + '">' +
+            '<b>' + esc(it.pinyin) + '</b><span>' + esc(it.meaning) + '</span></button>';
+        }).join('');
+      }
+
+      function searchOfflineDict(raw) {
+        var qPy = stripTone(raw);
+        var qPyU = qPy.replace(/v/g, 'u');
+        var qKr = normKr(raw);
+        if (qPy.length < 2 && qKr.length < 1) return [];
+        var ex = [], st = [], ct = [];
+        DICT.forEach(function (d) {
+          if (qPy.length >= 2) {
+            if (d.key === qPy || d.keyU === qPyU) ex.push(d);
+            else if (d.key.indexOf(qPy) === 0 || d.keyU.indexOf(qPyU) === 0) st.push(d);
+            else if (d.key.indexOf(qPy) > 0 || d.keyU.indexOf(qPyU) > 0) ct.push(d);
+          } else if (qKr.length >= 1) {
+            if (d.kr === qKr) ex.push(d);
+            else if (d.kr.indexOf(qKr) === 0) st.push(d);
+            else if (d.kr.indexOf(qKr) > 0) ct.push(d);
+          }
+        });
+        return ex.concat(st, ct).slice(0, 5);
+      }
+
+      /* 8. Free Client-Side OCR (Tesseract.js v5 Lazy Load + Canvas Preprocess + Smart Parser) */
+      function loadTesseract() {
+        if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+          return Promise.resolve(window.Tesseract);
+        }
+        if (tesseractPromise) return tesseractPromise;
+
+        var urls = [
+          'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+          'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
+        ];
+
+        tesseractPromise = new Promise(function (resolve, reject) {
+          function tryLoad(i) {
+            if (i >= urls.length) {
+              tesseractPromise = null;
+              reject(new Error('OCR 엔진을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.'));
+              return;
+            }
+            var sc = document.createElement('script');
+            sc.src = urls[i];
+            sc.async = true;
+            sc.onload = function () {
+              if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+                resolve(window.Tesseract);
+              } else {
+                tryLoad(i + 1);
+              }
+            };
+            sc.onerror = function () { tryLoad(i + 1); };
+            document.head.appendChild(sc);
+          }
+          tryLoad(0);
+        });
+        return tesseractPromise;
+      }
+
+      function preprocessImageToCanvas(file, enhance) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              var maxW = 1400;
+              if (w > maxW) {
+                h = Math.round(h * (maxW / w));
+                w = maxW;
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // Thumbnail preview before heavy contrast transform
+              var previewUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+              if (enhance) {
+                var imgData = ctx.getImageData(0, 0, w, h);
+                var data = imgData.data;
+                var contrast = 1.32;
+                var intercept = 128 * (1 - contrast);
+                for (var i = 0; i < data.length; i += 4) {
+                  var gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                  var adj = gray * contrast + intercept;
+                  if (adj < 0) adj = 0;
+                  else if (adj > 255) adj = 255;
+                  data[i] = data[i + 1] = data[i + 2] = adj;
+                }
+                ctx.putImageData(imgData, 0, 0);
+              }
+
+              URL.revokeObjectURL(url);
+              resolve({ canvas: canvas, previewUrl: previewUrl });
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = function (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      function matchDictForOcr(rawPinyin, rawMeaning) {
+        var key = stripTone(rawPinyin);
+        var keyU = key.replace(/v/g, 'u');
+        var kr = normKr(rawMeaning);
+
+        if (key.length >= 2) {
+          var exactMatches = DICT.filter(function (d) { return d.key === key || d.keyU === keyU; });
+          if (exactMatches.length === 1) return exactMatches[0];
+          if (exactMatches.length > 1) {
+            if (kr) {
+              var best = exactMatches.find(function (d) {
+                return d.kr.indexOf(kr) >= 0 || kr.indexOf(d.kr) >= 0;
+              });
+              if (best) return best;
+            }
+            return exactMatches[0];
+          }
+        }
+
+        if (kr.length >= 2) {
+          var krExact = DICT.find(function (d) { return d.kr === kr; });
+          if (krExact) return krExact;
+          var krPartial = DICT.find(function (d) {
+            return d.kr.length >= 2 && (d.kr.indexOf(kr) >= 0 || kr.indexOf(d.kr) >= 0);
+          });
+          if (krPartial && (!key || key.length <= 1 || krPartial.key[0] === key[0])) return krPartial;
+        }
+        return null;
+      }
+
+      function parseOcrText(rawText) {
+        var lines = String(rawText || '').split(/\r?\n/);
+        var extracted = [];
+
+        lines.forEach(function (line) {
+          var clean = noHanzi(line)
+            .replace(/[\u3000-\u303f\uff00-\uffef]/g, ' ')
+            .replace(/^\s*[\d①-⑳]+[.\)\]\-:\s]+/, '')
+            .replace(/[•·▪▫▶▷◆◇★☆○●✓✔※|_~`^*=#$%@\[\]{}<>\\\/]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!clean) return;
+
+          // Extract Korean text
+          var krParts = clean.match(/[가-힣]+(?:[\s,()~·\-]+[가-힣0-9]+)*/g) || [];
+          var meaning = krParts.join(' ').replace(/\s+/g, ' ').trim();
+
+          // Extract Latin/Pinyin text
+          var pyRaw = clean.replace(/[가-힣]+/g, ' ');
+          var pyMatches = pyRaw.match(/[a-zA-ZāáǎàăäēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'’]+[1-5]?/g) || [];
+          var pyTokens = pyMatches.filter(function (tok) {
+            var s = stripTone(tok);
+            return s.length >= 2 || s === 'a' || s === 'e' || s === 'o';
+          });
+          var pinyin = numToTone(pyTokens.join(' ')).trim();
+
+          if (pinyin || meaning) {
+            extracted.push({ pinyin: pinyin, meaning: meaning });
+          }
+        });
+
+        // Merge stacked lines (e.g. line 1 = Pinyin only, line 2 = Korean only)
+        var paired = [];
+        for (var i = 0; i < extracted.length; i++) {
+          var cur = extracted[i];
+          var nxt = extracted[i + 1];
+          if (cur.pinyin && cur.meaning) {
+            paired.push(cur);
+          } else if (cur.pinyin && !cur.meaning && nxt && !nxt.pinyin && nxt.meaning) {
+            paired.push({ pinyin: cur.pinyin, meaning: nxt.meaning });
+            i++;
+          } else if (!cur.pinyin && cur.meaning && nxt && nxt.pinyin && !nxt.meaning) {
+            paired.push({ pinyin: nxt.pinyin, meaning: cur.meaning });
+            i++;
+          } else {
+            paired.push(cur);
+          }
+        }
+
+        // Dictionary auto-correction & deduplication
+        var seen = {};
+        var results = [];
+        paired.forEach(function (item) {
+          var hit = matchDictForOcr(item.pinyin, item.meaning);
+          var finalPy = hit ? hit.pinyin : item.pinyin;
+          var finalMn = item.meaning || (hit ? hit.meaning : '');
+          var finalTts = hit ? hit.tts : '';
+          var corrected = !!hit;
+
+          finalPy = noHanzi(finalPy);
+          finalMn = noHanzi(finalMn);
+          if (!finalPy && !finalMn) return;
+          if (!finalPy && finalMn.length < 2) return;
+          if (!finalMn && stripTone(finalPy).length < 2) return;
+
+          var sig = stripTone(finalPy) + '|' + normKr(finalMn);
+          if (seen[sig]) return;
+          seen[sig] = true;
+
+          results.push({
+            pinyin: finalPy,
+            meaning: finalMn,
+            tts: finalTts,
+            corrected: corrected,
+            checked: true
+          });
+        });
+
+        return results;
+      }
+
+      function updateOcrProgress(statusText, pct) {
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        $('ocrStatusText').textContent = statusText;
+        $('ocrPctText').textContent = clamped + '%';
+        $('ocrProgFill').style.width = clamped + '%';
+      }
+
+      function resetOcr() {
+        ocrItems = [];
+        $('pwrap').classList.add('hidden');
+        $('pimg').src = '';
+        $('ocrProgBox').classList.add('hidden');
+        $('ocrResultBox').classList.add('hidden');
+        $('ocrList').innerHTML = '';
+        $('ocrRawWrap').classList.add('hidden');
+        $('ocrRawText').textContent = '';
+      }
+
+      function renderOcrList() {
+        $('ocrResultBox').classList.remove('hidden');
+        $('ocrCnt').textContent = ocrItems.filter(function (x) { return x.checked; }).length;
+
+        if (!ocrItems.length) {
+          $('ocrList').innerHTML = '<div style="text-align:center;padding:14px;font-size:0.8rem;color:#64748b;font-weight:700;">인식된 단어가 없습니다. [+ 빈 줄 추가]로 직접 넣거나 사진을 다시 찍어보세요.</div>';
+          return;
+        }
+
+        $('ocrList').innerHTML = ocrItems.map(function (it, i) {
+          return '<div class="ocr-row">' +
+            '<input type="checkbox" data-ocr-chk="' + i + '"' + (it.checked ? ' checked' : '') + ' style="width:18px;height:18px;margin-top:6px;accent-color:#4f46e5;flex-shrink:0;">' +
+            '<div class="ocr-fields">' +
+            (it.corrected ? '<span class="ocr-badge">✓ 사전 보정됨</span>' : '') +
+            '<div class="ocr-py-line">' +
+            '<input type="text" data-ocr-py="' + i + '" value="' + esc(it.pinyin) + '" placeholder="한어병음 (예: ni3 hao3)" style="color:#4f46e5;">' +
+            '<button type="button" class="ocr-tone-btn" data-action="ocr-tone" data-id="' + i + '" title="숫자 성조 변환">1-4→성조</button>' +
+            '</div>' +
+            '<input type="text" data-ocr-mn="' + i + '" value="' + esc(it.meaning) + '" placeholder="우리말 뜻">' +
+            '</div>' +
+            '<button type="button" class="mini-btn" data-action="ocr-del" data-id="' + i + '" style="width:30px;height:30px;font-size:0.8rem;margin-top:2px;" title="줄 삭제">✕</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      async function handlePhotoUpload(file) {
+        if (!file) return;
+        $('ocrProgBox').classList.remove('hidden');
+        $('ocrResultBox').classList.add('hidden');
+        updateOcrProgress('사진 보정 중...', 5);
+
+        try {
+          var enhance = !!$('chkOcrEnhance').checked;
+          var pre = await preprocessImageToCanvas(file, enhance);
+          $('pimg').src = pre.previewUrl;
+          $('pwrap').classList.remove('hidden');
+
+          updateOcrProgress('OCR 엔진 준비 중...', 15);
+          var Tesseract = await loadTesseract();
+
+          var result = await Tesseract.recognize(pre.canvas, 'eng+kor', {
+            logger: function (m) {
+              if (!m || !m.status) return;
+              var p = typeof m.progress === 'number' ? Math.round(m.progress * 100) : 0;
+              if (m.status.indexOf('loading tesseract') >= 0 || m.status.indexOf('initializing') >= 0) {
+                updateOcrProgress('OCR 엔진 준비 중...', 18 + Math.round(p * 0.12));
+              } else if (m.status.indexOf('loading language') >= 0) {
+                updateOcrProgress('언어 데이터 불러오는 중...', 30 + Math.round(p * 0.3));
+              } else if (m.status.indexOf('recognizing') >= 0) {
+                updateOcrProgress('글자 인식 중... ' + p + '%', 60 + Math.round(p * 0.4));
+              }
+            }
+          });
+
+          updateOcrProgress('인식 완료!', 100);
+          var rawText = (result && result.data && result.data.text) ? result.data.text.trim() : '';
+          $('ocrRawText').textContent = rawText || '(인식된 텍스트 없음)';
+          $('ocrRawWrap').classList.remove('hidden');
+
+          ocrItems = parseOcrText(rawText);
+          if (!ocrItems.length) {
+            ocrItems = [{ pinyin: '', meaning: '', tts: '', corrected: false, checked: true }];
+            toast('글자를 뚜렷하게 찾지 못했습니다. 원문을 확인하거나 직접 수정해 보세요.');
+          } else {
+            toast(ocrItems.length + '개 단어를 추출했습니다!');
+          }
+          renderOcrList();
+          setTimeout(function () { $('ocrProgBox').classList.add('hidden'); }, 450);
+        } catch (err) {
+          $('ocrProgBox').classList.add('hidden');
+          toast('사진 인식 실패: ' + (err && err.message ? err.message : '다시 시도해 주세요.'));
+        }
+      }
+
+      /* 9. Event Delegation & Form Listeners */
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var act = el.getAttribute('data-action');
+        var id = el.getAttribute('data-id');
+
+        if (act === 'close-modal') {
+          if (el.classList.contains('modal') && e.target !== el) return;
+          closeModal(id);
+          return;
+        }
+        if (act === 'back') {
+          if (scr === 'dash') goHome();
+          else openDash(curSetId);
+          return;
+        }
+        if (act === 'open-new-set') {
+          editSetId = null;
+          $('setModalTitle').textContent = '새 세트 만들기';
+          $('btnSetSave').textContent = '만들기';
+          $('inpSetName').value = '';
+          openModal('setModal');
+          setTimeout(function () { $('inpSetName').focus(); }, 60);
+          return;
+        }
+        if (act === 'open-add-word') { openAddModal(); return; }
+        if (act === 'open-all') { tabMode = 'all'; openDash(null); return; }
+        if (act === 'open-set') { tabMode = 'all'; openDash(id); return; }
+
+        if (act === 'rename-set') {
+          e.stopPropagation();
+          editSetId = id;
+          var rs = state.sets.find(function (x) { return x.id === id; });
+          $('setModalTitle').textContent = '세트 이름 수정';
+          $('btnSetSave').textContent = '저장';
+          $('inpSetName').value = rs ? rs.name : '';
+          openModal('setModal');
+          setTimeout(function () { $('inpSetName').focus(); }, 60);
+          return;
+        }
+        if (act === 'del-set') {
+          e.stopPropagation();
+          var ds = state.sets.find(function (x) { return x.id === id; });
+          askConfirm('세트 삭제', '"' + (ds ? ds.name : '') + '" 세트를 삭제할까요?', function () {
+            state.sets = state.sets.filter(function (x) { return x.id !== id; });
+            saveStore();
+            renderHome();
+            toast('세트를 삭제했습니다.');
+          });
+          return;
+        }
+
+        if (act === 'tab-all') { tabMode = 'all'; updateDash(); return; }
+        if (act === 'tab-conf') { tabMode = 'conf'; updateDash(); return; }
+        if (act === 'start-mode') { startMode(id); return; }
+
+        /* Word List */
+        if (act === 'toggle-mask-all') {
+          maskAll = !maskAll;
+          $('btnMaskAll').textContent = maskAll ? '👁️ 뜻 모두 보기' : '🙈 뜻 모두 가리기';
+          renderList();
+          return;
+        }
+        if (act === 'toggle-one-mask') {
+          var mn = el.querySelector('.word-mn');
+          if (mn) mn.classList.toggle('masked');
+          return;
+        }
+        if (act === 'speak-word') {
+          var rw = findWord(id);
+          if (rw) speak(rw.word);
+          return;
+        }
+        if (act === 'star-word') {
+          var sw = findWord(id);
+          if (sw) {
+            sw.word.confusing = !sw.word.confusing;
+            saveStore();
+            pool = activeWords();
+            renderList();
+          }
+          return;
+        }
+        if (act === 'del-word') {
+          var dw = findWord(id);
+          if (dw) {
+            askConfirm('단어 삭제', '"' + dw.word.pinyin + '" 단어를 삭제할까요?', function () {
+              dw.set.words = dw.set.words.filter(function (x) { return x.id !== id; });
+              saveStore();
+              pool = activeWords();
+              renderList();
+              toast('단어를 삭제했습니다.');
+            });
+          }
+          return;
+        }
+
+        /* Flashcard */
+        if (act === 'fc-speak') { e.stopPropagation(); speak(pool[idx]); return; }
+        if (act === 'fc-flip') {
+          if (didSwipe) { didSwipe = false; return; }
+          $('fcScene').classList.toggle('flipped');
+          return;
+        }
+        if (act === 'fc-prev') { fcPrev(); return; }
+        if (act === 'fc-next') { fcNext(); return; }
+        if (act === 'fc-shuffle') {
+          pool = shuffle(pool);
+          idx = 0;
+          $('fcScene').classList.remove('flipped');
+          renderFc();
+          toast('카드를 섞었습니다.');
+          return;
+        }
+        if (act === 'fc-star') {
+          var fw = pool[idx];
+          if (fw) { fw.confusing = !fw.confusing; saveStore(); renderFc(); }
+          return;
+        }
+
+        /* Quiz */
+        if (act === 'quiz-speak') { speak(pool[idx]); return; }
+        if (act === 'quiz-ans') {
+          var cur = pool[idx];
+          var btns = $('quizOpts').querySelectorAll('.quiz-opt');
+          btns.forEach(function (b) { b.disabled = true; b.classList.add('dim'); });
+          el.classList.remove('dim');
+          if (id === cur.id) {
+            okCnt++;
+            el.classList.add('ok');
+          } else {
+            el.classList.add('no');
+            markConf(cur.id);
+            toast('오답! 헷갈리는 단어에 추가됨');
+            btns.forEach(function (b) {
+              if (b.getAttribute('data-id') === cur.id) {
+                b.classList.remove('dim');
+                b.classList.add('ok');
+              }
+            });
+          }
+          setTimeout(function () {
+            idx++;
+            if (idx < pool.length) renderQuiz();
+            else { toast('퀴즈 완료! (' + okCnt + '/' + pool.length + ')'); openDash(curSetId); }
+          }, 760);
+          return;
+        }
+
+        /* Spelling */
+        if (act === 'toggle-tone-mode') {
+          strictTone = !strictTone;
+          $('btnToneMode').textContent = strictTone ? '성조 정확히' : '성조 무시';
+          $('btnToneMode').className = 'btn ' + (strictTone ? 'btn-primary' : 'btn-soft');
+          return;
+        }
+        if (act === 'convert-spell') {
+          $('spellInp').value = numToTone($('spellInp').value);
+          $('spellInp').focus();
+          return;
+        }
+        if (act === 'spell-skip') {
+          var sp = pool[idx];
+          if (!sp) return;
+          markConf(sp.id);
+          $('spellInp').value = sp.pinyin;
+          $('spellInp').className = 'inp no';
+          $('spellFb').textContent = '정답: ' + sp.pinyin;
+          setTimeout(nextSpell, 950);
+          return;
+        }
+        if (act === 'ins-tone') {
+          var targetInp = el.closest('#miniPad') ? $('inpPy') : $('spellInp');
+          var st = targetInp.selectionStart != null ? targetInp.selectionStart : targetInp.value.length;
+          var en = targetInp.selectionEnd != null ? targetInp.selectionEnd : targetInp.value.length;
+          targetInp.value = targetInp.value.slice(0, st) + id + targetInp.value.slice(en);
+          targetInp.focus();
+          if (targetInp.setSelectionRange) targetInp.setSelectionRange(st + id.length, st + id.length);
+          return;
+        }
+
+        /* Matching */
+        if (act === 'match-pick') {
+          if (mBusy || el.classList.contains('done') || el.classList.contains('sel')) return;
+          el.classList.add('sel');
+          var tp = el.getAttribute('data-tp');
+          if (!mFirst) { mFirst = { el: el, id: id, tp: tp }; return; }
+          mBusy = true;
+          var f = mFirst;
+          if (f.id === id && f.tp !== tp) {
+            setTimeout(function () {
+              f.el.classList.remove('sel'); el.classList.remove('sel');
+              f.el.classList.add('done'); el.classList.add('done');
+              mFirst = null;
+              mFound++;
+              $('matchProg').textContent = mFound + ' / ' + mTotal;
+              mBusy = false;
+              if (mFound >= mTotal) {
+                toast('매칭 완료! 기록 ' + (mMs / 1000).toFixed(1) + '초');
+                openDash(curSetId);
+              }
+            }, 150);
+          } else {
+            mMs += 1000;
+            var tmEl = $('matchTimer');
+            tmEl.textContent = '⏱ ' + (mMs / 1000).toFixed(1) + 's';
+            tmEl.classList.add('timer-flash');
+            setTimeout(function () { tmEl.classList.remove('timer-flash'); }, 350);
+            markConf(f.id);
+            markConf(id);
+            f.el.classList.replace('sel', 'no');
+            el.classList.replace('sel', 'no');
+            toast('+1.0초 페널티 · 헷갈리는 단어 추가');
+            setTimeout(function () {
+              f.el.classList.remove('no');
+              el.classList.remove('no');
+              mFirst = null;
+              mBusy = false;
+            }, 360);
+          }
+          return;
+        }
+
+        /* Add Word Modal */
+        if (act === 'add-tab') { switchAddTab(id); return; }
+        if (act === 'convert-manual') {
+          $('inpPy').value = numToTone($('inpPy').value);
+          $('inpPy').focus();
+          return;
+        }
+        if (act === 'pick-suggest') {
+          $('inpPy').value = el.getAttribute('data-py');
+          $('inpMn').value = el.getAttribute('data-mn');
+          pendTts = el.getAttribute('data-tts') || '';
+          toast('추천 단어가 입력되었습니다.');
+          return;
+        }
+
+        /* OCR Preview Actions */
+        if (act === 'ocr-reset') { resetOcr(); return; }
+        if (act === 'ocr-add-row') {
+          ocrItems.push({ pinyin: '', meaning: '', tts: '', corrected: false, checked: true });
+          renderOcrList();
+          return;
+        }
+        if (act === 'ocr-tone') {
+          var rowIdx = parseInt(id, 10);
+          if (ocrItems[rowIdx]) {
+            ocrItems[rowIdx].pinyin = numToTone(ocrItems[rowIdx].pinyin);
+            var matched = matchDictForOcr(ocrItems[rowIdx].pinyin, ocrItems[rowIdx].meaning);
+            if (matched && !ocrItems[rowIdx].tts) ocrItems[rowIdx].tts = matched.tts;
+            renderOcrList();
+          }
+          return;
+        }
+        if (act === 'ocr-del') {
+          var delIdx = parseInt(id, 10);
+          ocrItems.splice(delIdx, 1);
+          renderOcrList();
+          return;
+        }
+        if (act === 'ocr-save') {
+          var tid = curSetId || $('selTargetSet').value;
+          var tset = state.sets.find(function (x) { return x.id === tid; });
+          var picks = ocrItems.filter(function (x) {
+            return x.checked && noHanzi(x.pinyin) && noHanzi(x.meaning);
+          });
+          if (!tset || !picks.length) {
+            toast('병음과 뜻이 모두 채워진 단어를 선택해 주세요.');
+            return;
+          }
+          picks.forEach(function (it, k) {
+            var cleanPy = noHanzi(numToTone(it.pinyin));
+            var cleanMn = noHanzi(it.meaning);
+            var ttsVal = it.tts || '';
+            if (!ttsVal) {
+              var m = matchDictForOcr(cleanPy, cleanMn);
+              if (m) ttsVal = m.tts;
+            }
+            tset.words.unshift({
+              id: 'w' + Date.now() + '_' + k,
+              pinyin: cleanPy,
+              meaning: cleanMn,
+              tts: ttsVal,
+              confusing: false
+            });
+          });
+          saveStore();
+          closeModal('wordModal');
+          if (scr === 'list') { pool = activeWords(); renderList(); }
+          else updateDash();
+          toast(picks.length + '개 단어를 추가했습니다!');
+          return;
+        }
+
+        if (act === 'confirm-ok') {
+          var fn = cfCb;
+          cfCb = null;
+          closeModal('confirmModal');
+          if (fn) fn();
+          return;
+        }
+      });
+
+      /* Form Submissions & Input Handlers */
+      $('setForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nm = noHanzi($('inpSetName').value);
+        if (!nm) return;
+        if (editSetId) {
+          var s = state.sets.find(function (x) { return x.id === editSetId; });
+          if (s) s.name = nm;
+          toast('세트 이름을 수정했습니다.');
+        } else {
+          state.sets.push({ id: 's' + Date.now(), name: nm, words: [] });
+          toast('새 세트를 만들었습니다.');
+        }
+        saveStore();
+        renderHome();
+        closeModal('setModal');
+      });
+
+      $('manualForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var tid = curSetId || $('selTargetSet').value;
+        var tset = state.sets.find(function (x) { return x.id === tid; });
+        var py = noHanzi(numToTone($('inpPy').value));
+        var mn = noHanzi($('inpMn').value);
+        if (!tset || !py || !mn) return;
+        var ttsVal = pendTts;
+        if (!ttsVal) {
+          var m = matchDictForOcr(py, mn);
+          if (m) ttsVal = m.tts;
+        }
+        tset.words.unshift({
+          id: 'w' + Date.now(),
+          pinyin: py,
+          meaning: mn,
+          tts: ttsVal,
+          confusing: false
+        });
+        saveStore();
+        pendTts = '';
+        $('inpPy').value = '';
+        $('inpMn').value = '';
+        renderSuggest([]);
+        if (scr === 'list') { pool = activeWords(); renderList(); }
+        else updateDash();
+        $('inpPy').focus();
+        toast('단어가 추가되었습니다!');
+      });
+
+      $('inpPy').addEventListener('input', function () {
+        pendTts = '';
+        renderSuggest(searchOfflineDict($('inpPy').value));
+      });
+
+      $('inpMn').addEventListener('input', function () {
+        if (!$('inpPy').value.trim()) {
+          renderSuggest(searchOfflineDict($('inpMn').value));
+        }
+      });
+
+      $('spellForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var w = pool[idx];
+        var v = $('spellInp').value.trim();
+        if (!w || !v) return;
+        var ok = strictTone
+          ? normStrict(v) === normStrict(w.pinyin)
+          : stripTone(v).replace(/v/g, 'u') === stripTone(w.pinyin).replace(/v/g, 'u');
+        if (ok) {
+          okCnt++;
+          $('spellInp').className = 'inp ok';
+          setTimeout(nextSpell, 450);
+        } else {
+          markConf(w.id);
+          $('spellInp').className = 'inp no';
+          $('spellFb').textContent = '정답: ' + w.pinyin;
+          setTimeout(nextSpell, 1000);
+        }
+      });
+
+      ['cameraInput', 'galleryInput'].forEach(function (id) {
+        $(id).addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (f) handlePhotoUpload(f);
+          e.target.value = '';
+        });
+      });
+
+      $('ocrList').addEventListener('input', function (e) {
+        var i;
+        if ((i = e.target.getAttribute('data-ocr-py')) !== null) ocrItems[+i].pinyin = e.target.value;
+        if ((i = e.target.getAttribute('data-ocr-mn')) !== null) ocrItems[+i].meaning = e.target.value;
+      });
+      $('ocrList').addEventListener('change', function (e) {
+        var i = e.target.getAttribute('data-ocr-chk');
+        if (i !== null) {
+          ocrItems[+i].checked = e.target.checked;
+          $('ocrCnt').textContent = ocrItems.filter(function (x) { return x.checked; }).length;
+        }
+      });
+
+      /* Flashcard Swipe & Keyboard Shortcuts */
+      var tx = 0;
+      $('fcScene').addEventListener('touchstart', function (e) {
+        didSwipe = false;
+        if (e.changedTouches[0]) tx = e.changedTouches[0].screenX;
+      }, { passive: true });
+      $('fcScene').addEventListener('touchend', function (e) {
+        if (!e.changedTouches[0]) return;
+        var d = e.changedTouches[0].screenX - tx;
+        if (Math.abs(d) > 45) {
+          didSwipe = true;
+          if (d < 0) fcNext();
+          else fcPrev();
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', function (e) {
+        if (scr !== 'flashcard' || isAnyModalOpen()) return;
+        if (e.key === 'ArrowRight') fcNext();
+        else if (e.key === 'ArrowLeft') fcPrev();
+        else if (e.key === ' ') {
+          e.preventDefault();
+          $('fcScene').classList.toggle('flipped');
+        }
+      });
+
+      /* 10. Boot */
+      loadStore();
+      buildPads();
+      goHome();
+    })();
+  </script>
+</body>
+</html>
+```
