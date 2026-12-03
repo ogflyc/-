@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>중국어 병음 암기장 v3</title>
+  <style>
+    /* =========================================================
+       Design Tokens & Base Reset (Zero External CDN)
+       ========================================================= */
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --pad: clamp(12px, 2vw, 22px);
+      --gap: clamp(10px, 1.6vw, 16px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      line-height: 1.4;
+    }
+
+    button, label, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 0; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    /* =========================================================
+       App Shell & Header
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-header {
+      height: clamp(54px, 7.2dvh, 68px);
+      padding: 0 var(--pad);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.2vw, 1.38rem);
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:hover { background: #eef2f7; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.95); }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { background: #eef2f7; }
+    .btn-secondary:active { transform: scale(0.95); }
+
+    .btn-danger {
+      background: var(--rose);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .btn-danger:active { transform: scale(0.95); }
+
+    /* =========================================================
+       Screens
+       ========================================================= */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: var(--pad);
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+    .screen.scrollable {
+      overflow-y: auto;
+    }
+
+    /* =========================================================
+       Home Screen
+       ========================================================= */
+    .home-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 16px;
+    }
+
+    .all-words-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #8b5cf6 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 3vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.24);
+      transition: transform 0.14s ease;
+    }
+    .all-words-banner:active { transform: scale(0.985); }
+
+    .banner-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .banner-title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.6vw, 1.65rem);
+      font-weight: 800;
+    }
+    .banner-sub {
+      margin: 5px 0 0;
+      font-size: clamp(0.84rem, 1.5vw, 0.98rem);
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+    }
+    .banner-icon {
+      width: clamp(50px, 6vw, 62px);
+      height: clamp(50px, 6vw, 62px);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .section-count {
+      color: var(--primary);
+      margin-left: 4px;
+    }
+
+    .sets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap);
+    }
+    @media (min-width: 600px) {
+      .sets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 980px) {
+      .sets-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .set-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .set-card:hover { border-color: var(--primary-border); }
+    .set-card-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .set-card-main:active { transform: scale(0.98); }
+
+    .set-folder {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .set-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .set-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .set-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .mini-icon-btn:hover { background: var(--surface-soft); }
+    .mini-icon-btn:active { transform: scale(0.9); }
+
+    /* =========================================================
+       Dashboard Screen (Segmented Toggle + 6 Fullscreen Cards)
+       ========================================================= */
+    .segment-bar {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      margin-bottom: var(--gap);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .segment-btn {
+      flex: 1;
+      padding: clamp(9px, 1.4dvh, 13px) 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.6vw, 1rem);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .segment-btn.active-all {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+    .segment-btn.active-confused {
+      background: var(--rose);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.25);
+    }
+    .segment-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .segment-btn.active-all .segment-count,
+    .segment-btn.active-confused .segment-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .mode-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: var(--gap);
+    }
+    @media (min-width: 768px) and (orientation: landscape), (min-width: 900px) {
+      .mode-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+      }
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 2.2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mode-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-md);
+    }
+    .mode-card:active { transform: scale(0.97); }
+
+    .mode-icon {
+      width: clamp(42px, 5.2vw, 56px);
+      height: clamp(42px, 5.2vw, 56px);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    }
+    .mode-title {
+      margin: 0;
+      font-size: clamp(1.02rem, 2.1vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text);
+    }
+    .mode-desc {
+      margin: 4px 0 0;
+      font-size: clamp(0.76rem, 1.35vw, 0.92rem);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       Mode 1: Word List
+       ========================================================= */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: var(--gap);
+      flex-shrink: 0;
+    }
+    .word-list-grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-content: start;
+      padding-bottom: 12px;
+    }
+    @media (min-width: 768px) {
+      .word-list-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .word-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .word-row-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .word-pinyin {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      font-weight: 800;
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .word-meaning {
+      font-size: clamp(0.9rem, 1.6vw, 1.02rem);
+      font-weight: 600;
+      color: #334155;
+      align-self: flex-start;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.16s ease, background 0.16s ease;
+      word-break: break-word;
+    }
+    .word-meaning.blurred {
+      color: transparent;
+      text-shadow: 0 0 11px rgba(15, 23, 42, 0.42);
+      background: #f1f5f9;
+      user-select: none;
+    }
+    .word-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       Mode 2: Flashcards
+       ========================================================= */
+    .study-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: var(--gap);
+      flex-shrink: 0;
+    }
+    .progress-pill {
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .fc-scene {
+      flex: 1;
+      min-height: 0;
+      perspective: 1200px;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+    .fc-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .fc-scene.flipped .fc-inner {
+      transform: rotateY(180deg);
+    }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(20px, 4vw, 40px);
+      text-align: center;
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .fc-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .fc-text {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 3.2rem);
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .fc-back .fc-text { color: var(--primary); }
+
+    .fc-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: var(--gap);
+      width: 100%;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+      flex-shrink: 0;
+    }
+    .fc-nav-btn {
+      flex: 1;
+      padding: clamp(13px, 2dvh, 18px);
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* =========================================================
+       Modes 3 & 4: Multiple Choice Quiz
+       ========================================================= */
+    .quiz-prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(16px, 2.8vw, 28px);
+      margin-bottom: var(--gap);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: clamp(120px, 25dvh, 210px);
+      flex-shrink: 0;
+    }
+    .quiz-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .quiz-bar-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quiz-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .quiz-question {
+      margin: auto 0;
+      text-align: center;
+      font-size: clamp(1.5rem, 4.4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .quiz-options {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap);
+    }
+    @media (min-width: 640px) {
+      .quiz-options { grid-template-columns: repeat(2, 1fr); }
+    }
+    .quiz-opt-btn {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .quiz-opt-btn:active { transform: scale(0.98); }
+    .quiz-opt-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #065f46;
+    }
+    .quiz-opt-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #9f1239;
+    }
+    .quiz-opt-btn.dimmed { opacity: 0.48; }
+
+    /* =========================================================
+       Mode 5: Pinyin Writing
+       ========================================================= */
+    .spell-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(16px, 3vw, 28px);
+      margin-bottom: var(--gap);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .spell-meaning {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 4.2vw, 2.6rem);
+      font-weight: 800;
+      text-align: center;
+      word-break: break-word;
+    }
+    .spell-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      letter-spacing: 0.08em;
+    }
+    .spell-form {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      gap: 8px;
+    }
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .text-input.input-ok {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #065f46;
+    }
+    .text-input.input-err {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #9f1239;
+    }
+    .skip-link {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .tone-pad-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .tone-grid { grid-template-columns: repeat(8, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .tone-grid { grid-template-columns: repeat(12, 1fr); }
+    }
+    .tone-key {
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .tone-key:hover { background: var(--primary-soft); border-color: var(--primary-border); }
+    .tone-key:active { transform: scale(0.92); }
+
+    /* =========================================================
+       Mode 6: Matching Game
+       ========================================================= */
+    .match-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: var(--gap);
+      flex-shrink: 0;
+    }
+    .match-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+      font-weight: 800;
+      color: var(--rose);
+    }
+    .match-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr;
+      gap: clamp(8px, 1.4vw, 14px);
+    }
+    @media (min-width: 768px) and (orientation: landscape), (min-width: 900px) {
+      .match-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .match-tile {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      font-size: clamp(0.84rem, 1.7vw, 1.1rem);
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .match-tile:active { transform: scale(0.96); }
+    .match-tile.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .match-tile.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+      animation: shake 0.32s ease;
+    }
+    .match-tile.matched {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* =========================================================
+       Modals & Toast
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+    }
+    .modal-card.modal-sm { max-width: 360px; }
+    .modal-head {
+      padding: 15px 18px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-tab-btn {
+      flex: 1;
+      padding: 12px 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      border-bottom: 2.5px solid transparent;
+    }
+    .modal-tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .field-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .select-input {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .select-input:focus { border-color: var(--primary); }
+
+    /* Suggestion Chips */
+    .suggest-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .suggest-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .suggest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .suggest-chip {
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .suggest-chip:hover { background: var(--primary); color: #ffffff; }
+    .suggest-chip:active { transform: scale(0.96); }
+    .suggest-chip-p {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .suggest-chip-m {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .suggest-chip:hover .suggest-chip-p,
+    .suggest-chip:hover .suggest-chip-m { color: #ffffff; }
+
+    /* Photo OCR */
+    .photo-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .photo-action-label {
+      border-radius: 16px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease;
+    }
+    .photo-action-label:active { transform: scale(0.96); }
+    .photo-camera { background: var(--primary); }
+    .photo-gallery { background: #1e293b; }
+
+    .photo-preview-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      max-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-preview-wrap img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      display: block;
+    }
+    .photo-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .ocr-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ocr-list {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ocr-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ocr-item-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ocr-mini-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .notice-amber {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.32);
+      z-index: 9999;
+      pointer-events: none;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== Header ==================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="btnBack" class="icon-btn hidden" data-action="go-back" aria-label="뒤로 가기">←</button>
+        <div class="header-title-wrap">
+          <h1 id="headerTitle" class="header-title">중국어 병음 암기장</h1>
+          <span id="versionBadge" class="version-badge">v3</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnNewSet" class="btn-primary" data-action="open-new-set">+ 새 세트</button>
+        <button type="button" id="btnSettings" class="icon-btn" data-action="open-settings" title="AI 설정" aria-label="AI 설정">⚙️</button>
+        <button type="button" id="btnAddWord" class="btn-primary hidden" data-action="open-add-word">+ 단어 추가</button>
+      </div>
+    </header>
+
+    <!-- ==================== 0. Home Screen ==================== -->
+    <section id="screen-home" class="screen scrollable active">
+      <div class="home-wrap">
+        <button type="button" class="all-words-banner" data-action="open-set" data-set-id="__ALL__">
+          <div>
+            <span class="banner-pill">ALL</span>
+            <h2 class="banner-title">전체 단어 학습</h2>
+            <p class="banner-sub">
+              전체 <span id="homeTotalCount">0</span>개 · 헷갈리는 단어 <span id="homeConfusedCount">0</span>개
+            </p>
+          </div>
+          <div class="banner-icon">📚</div>
+        </button>
+
+        <div class="section-head">
+          <h3 class="section-title">단어 세트 <span id="homeSetCount" class="section-count">0</span></h3>
+        </div>
+        <div id="setsGrid" class="sets-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. Set Dashboard ==================== -->
+    <section id="screen-dashboard" class="screen">
+      <div class="segment-bar">
+        <button type="button" id="tabAll" class="segment-btn active-all" data-action="set-filter" data-filter="all">
+          <span>전체</span>
+          <span id="dashCountAll" class="segment-count">0</span>
+        </button>
+        <button type="button" id="tabConfused" class="segment-btn" data-action="set-filter" data-filter="confused">
+          <span>헷갈리는 단어</span>
+          <span id="dashCountConfused" class="segment-count">0</span>
+        </button>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="list">
+          <div class="mode-icon" style="background:#eff6ff;">📋</div>
+          <div>
+            <h3 class="mode-title">단어 목록</h3>
+            <p class="mode-desc">뜻 가리고 외우기</p>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="flashcard">
+          <div class="mode-icon" style="background:#eef2ff;">🃏</div>
+          <div>
+            <h3 class="mode-title">카드 넘기기</h3>
+            <p class="mode-desc">눌러서 뒤집고, 옆으로 밀어 넘겨요</p>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="quiz-meaning">
+          <div class="mode-icon" style="background:#ecfdf5;">🎯</div>
+          <div>
+            <h3 class="mode-title">뜻 고르기</h3>
+            <p class="mode-desc">병음을 보고 알맞은 뜻 고르기</p>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="quiz-pinyin">
+          <div class="mode-icon" style="background:#f0fdfa;">🔤</div>
+          <div>
+            <h3 class="mode-title">병음 고르기</h3>
+            <p class="mode-desc">우리말 뜻을 보고 병음 고르기</p>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="spelling">
+          <div class="mode-icon" style="background:#fffbeb;">⌨️</div>
+          <div>
+            <h3 class="mode-title">병음 쓰기</h3>
+            <p class="mode-desc">첫 글자를 보고 병음 쓰기</p>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" data-action="start-mode" data-mode="matching">
+          <div class="mode-icon" style="background:#fff1f2;">🧩</div>
+          <div>
+            <h3 class="mode-title">매칭 게임</h3>
+            <p class="mode-desc">병음과 뜻 짝맞히기 · 틀리면 +1초</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. Mode: Word List ==================== -->
+    <section id="screen-list" class="screen">
+      <div class="list-toolbar">
+        <span style="font-size:0.86rem;font-weight:700;color:var(--text-muted);">
+          총 <strong id="listTotalCount" style="color:var(--primary);">0</strong>개
+        </span>
+        <button type="button" id="btnToggleBlurAll" class="btn-secondary" data-action="toggle-blur-all">🙈 뜻 모두 가리기</button>
+      </div>
+      <div id="wordListGrid" class="word-list-grid"></div>
+    </section>
+
+    <!-- ==================== 3. Mode: Flashcard ==================== -->
+    <section id="screen-flashcard" class="screen">
+      <div class="study-topbar">
+        <span id="fcProgress" class="progress-pill">1 / 1</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="icon-btn" data-action="fc-speak" title="발음 듣기">🔊</button>
+          <button type="button" class="icon-btn" data-action="fc-shuffle" title="카드 섞기">🔀</button>
+          <button type="button" id="btnFcStar" class="icon-btn" data-action="fc-star" title="헷갈리는 단어">☆</button>
+        </div>
+      </div>
+
+      <div id="fcScene" class="fc-scene" data-action="fc-flip">
+        <div class="fc-inner">
+          <div class="fc-face">
+            <span class="fc-label">한어병음 (눌러서 뒤집기)</span>
+            <h2 id="fcFrontText" class="fc-text"></h2>
+          </div>
+          <div class="fc-face fc-back">
+            <span class="fc-label" style="color:var(--primary);">우리말 뜻</span>
+            <h2 id="fcBackText" class="fc-text"></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button type="button" class="btn-secondary fc-nav-btn" data-action="fc-prev">← 이전</button>
+        <button type="button" class="btn-primary fc-nav-btn" data-action="fc-next">다음 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. Mode: Multiple Choice Quiz ==================== -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-prompt-card">
+        <div class="quiz-bar-row">
+          <span id="quizProgress" class="progress-pill" style="background:var(--primary-soft);color:var(--primary);">1 / 1</span>
+          <div class="quiz-bar-track"><div id="quizBarFill" class="quiz-bar-fill"></div></div>
+        </div>
+        <h2 id="quizQuestion" class="quiz-question"></h2>
+      </div>
+      <div id="quizOptions" class="quiz-options"></div>
+    </section>
+
+    <!-- ==================== 5. Mode: Pinyin Writing ==================== -->
+    <section id="screen-spelling" class="screen">
+      <div class="study-topbar">
+        <span id="spellProgress" class="progress-pill">1 / 1</span>
+        <button type="button" id="btnToneStrict" class="btn-secondary" data-action="toggle-tone-strict">성조 무시</button>
+      </div>
+
+      <div class="spell-card">
+        <h2 id="spellMeaning" class="spell-meaning"></h2>
+        <div id="spellHint" class="spell-hint"></div>
+        <form id="spellForm" class="spell-form">
+          <input type="text" id="spellInput" class="text-input" placeholder="병음 입력 (예: ni3 hao3)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" class="btn-secondary" data-action="convert-tone" data-target="spellInput">숫자→성조</button>
+          <button type="submit" class="btn-primary">확인</button>
+        </form>
+        <button type="button" class="skip-link" data-action="spell-skip">모르겠어요 (정답 보기 &amp; 오답 등록)</button>
+      </div>
+
+      <div class="tone-pad-box">
+        <div id="spellToneGrid" class="tone-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. Mode: Matching Game ==================== -->
+    <section id="screen-matching" class="screen">
+      <div class="match-topbar">
+        <span style="font-weight:800;font-size:0.95rem;">맞힌 짝 <strong id="matchProgress" style="color:var(--primary);margin-left:4px;">0 / 6</strong></span>
+        <span id="matchTimer" class="match-timer">⏱ 0.0초</span>
+      </div>
+      <div id="matchGrid" class="match-grid"></div>
+    </section>
+  </div>
+
+  <!-- ==================== Modal 1: Set Create / Rename ==================== -->
+  <div id="setModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="setModalTitle" class="modal-title">새 세트 만들기</h2>
+        <button type="button" class="mini-icon-btn" data-action="close-modal" data-modal="setModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="setForm" class="modal-body">
+        <div>
+          <label for="inputSetName" class="field-label">세트 이름</label>
+          <input type="text" id="inputSetName" class="text-input" style="width:100%;" required placeholder="예: 3과. 취미와 여가" />
+        </div>
+        <button type="submit" id="btnSetSubmit" class="btn-primary" style="width:100%;padding:12px;">만들기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: Add Word (Manual + Photo OCR) ==================== -->
+  <div id="wordModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">단어 추가</h2>
+        <button type="button" class="mini-icon-btn" data-action="close-modal" data-modal="wordModal" aria-label="닫기">✕</button>
+      </div>
+
+      <div style="padding:12px 18px 4px;flex-shrink:0;">
+        <label for="modalSetSelect" class="field-label">저장할 세트</label>
+        <select id="modalSetSelect" class="select-input"></select>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="tabAddManual" class="modal-tab-btn active" data-action="switch-add-tab" data-tab="manual">직접 입력 (병음 추천)</button>
+        <button type="button" id="tabAddPhoto" class="modal-tab-btn" data-action="switch-add-tab" data-tab="photo">사진으로 추가 (AI)</button>
+      </div>
+
+      <!-- Tab 1: Manual Input -->
+      <div id="panelAddManual" class="modal-body">
+        <form id="manualWordForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label for="inputPinyin" class="field-label" style="margin:0;">한어병음 (성조 없이 영어로 입력해 보세요)</label>
+              <button type="button" style="font-size:0.75rem;font-weight:700;color:var(--primary);" data-action="toggle-mini-pad">⌨️ 성조 키패드</button>
+            </div>
+            <div class="field-row">
+              <input type="text" id="inputPinyin" class="text-input" required placeholder="예: nihao, mai, xiexie" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" class="btn-secondary" style="padding:8px 10px;font-size:0.78rem;" data-action="convert-tone" data-target="inputPinyin">ni3→nǐ</button>
+              <button type="button" class="btn-primary" style="padding:8px 10px;font-size:0.78rem;" data-action="ai-suggest">✨ AI 더 찾기</button>
+            </div>
+          </div>
+
+          <div id="miniPadWrap" class="hidden" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:8px;">
+            <div id="miniToneGrid" class="tone-grid" style="grid-template-columns:repeat(6,1fr);"></div>
+          </div>
+
+          <div id="suggestBox" class="suggest-box hidden">
+            <div class="suggest-head">
+              <span>✨ 혹시 이 단어인가요?</span>
+              <span id="suggestStatus" style="font-weight:700;color:var(--text-muted);"></span>
+            </div>
+            <div id="suggestGrid" class="suggest-grid"></div>
+          </div>
+
+          <div>
+            <label for="inputMeaning" class="field-label">우리말 뜻</label>
+            <input type="text" id="inputMeaning" class="text-input" style="width:100%;" required placeholder="예: 안녕하세요" autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;padding:12px;">단어 저장</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Photo OCR -->
+      <div id="panelAddPhoto" class="modal-body hidden">
+        <p style="margin:0;font-size:0.82rem;color:var(--text-muted);font-weight:500;">
+          교과서나 프린트 사진을 찍거나 선택하면 AI가 <strong>성조 포함 한어병음</strong>과 <strong>우리말 뜻</strong>만 추출합니다.
+        </p>
+
+        <div id="photoApiNotice" class="notice-amber hidden">
+          <span>외부 사이트(GitHub Pages)에서 사진 자동 인식을 사용하려면 무료 Gemini API 키를 먼저 설정해야 합니다.</span>
+          <button type="button" class="btn-primary" style="align-self:flex-start;padding:7px 12px;font-size:0.78rem;background:#d97706;" data-action="open-settings">⚙️ AI 설정 열기</button>
+        </div>
+
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+        <input id="galleryInput" type="file" accept="image/*" class="sr-only" />
+
+        <div class="photo-btn-grid">
+          <label for="cameraInput" class="photo-action-label photo-camera">
+            <span style="font-size:1.5rem;">📷</span>
+            <span>카메라로 찍기</span>
+          </label>
+          <label for="galleryInput" class="photo-action-label photo-gallery">
+            <span style="font-size:1.5rem;">🖼️</span>
+            <span>갤러리에서 선택</span>
+          </label>
+        </div>
+
+        <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+          <img id="photoPreviewImg" alt="선택한 사진 미리보기" />
+          <div id="photoLoading" class="photo-loading hidden">
+            <span class="spinner"></span>
+            <span>AI가 병음과 뜻을 추출 중...</span>
+          </div>
+        </div>
+
+        <div id="ocrBox" class="ocr-box hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.8rem;font-weight:800;">추출된 단어 (<strong id="ocrCount" style="color:var(--primary);">0</strong>개 선택)</span>
+            <button type="button" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);" data-action="ocr-clear">초기화</button>
+          </div>
+          <div id="ocrList" class="ocr-list"></div>
+          <button type="button" class="btn-primary" style="width:100%;padding:11px;" data-action="ocr-confirm">선택한 단어 추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: AI Settings ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 class="modal-title">⚙️ AI 설정 (Gemini API 키)</h2>
+        <button type="button" class="mini-icon-btn" data-action="close-modal" data-modal="settingsModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.5;">
+          <strong>Google AI Studio</strong>에서 무료로 발급받은 Gemini API 키를 저장하면 GitHub Pages에서도 <strong>사진 자동 인식</strong>과 <strong>AI 병음 더 찾기</strong>가 작동합니다. 키는 내 기기에만 저장됩니다.
+        </p>
+        <div>
+          <label for="inputApiKey" class="field-label">Gemini API Key</label>
+          <input type="password" id="inputApiKey" class="text-input" style="width:100%;font-family:monospace;" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" data-action="clear-api-key">키 삭제</button>
+          <button type="submit" class="btn-primary" style="flex:1;">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4: Confirm Delete ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-body" style="text-align:center;padding:24px 20px;">
+        <div style="font-size:2rem;">⚠️</div>
+        <h3 style="margin:0;font-size:1.05rem;font-weight:800;">정말 삭제할까요?</h3>
+        <p id="confirmMsg" style="margin:0;font-size:0.84rem;color:var(--text-muted);"></p>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <button type="button" class="btn-secondary" style="flex:1;" data-action="close-modal" data-modal="confirmModal">취소</button>
+          <button type="button" class="btn-danger" style="flex:1;" data-action="confirm-ok">삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         Constants & Built-in Data
+         ========================================================= */
+      var STORAGE_KEY = 'cn_pinyin_app_v3';
+
+      var DEFAULT_DATA = {
+        apiKey: '',
+        sets: [
+          { id: 'set-1', name: '1과. 인사와 안부' },
+          { id: 'set-2', name: '2과. 자기소개와 학교' }
+        ],
+        words: [
+          // 1과. 인사와 안부 (9개)
+          { id: 'w-101', setId: 'set-1', pinyin: 'nǐ hǎo', meaning: '안녕하세요', tts: '你好', confused: false },
+          { id: 'w-102', setId: 'set-1', pinyin: 'zǎoshang hǎo', meaning: '좋은 아침이에요', tts: '早上好', confused: false },
+          { id: 'w-103', setId: 'set-1', pinyin: 'wǎnshang hǎo', meaning: '좋은 저녁이에요', tts: '晚上好', confused: false },
+          { id: 'w-104', setId: 'set-1', pinyin: 'nǐ hǎo ma?', meaning: '잘 지내세요?', tts: '你好吗', confused: false },
+          { id: 'w-105', setId: 'set-1', pinyin: 'wǒ hěn hǎo', meaning: '저는 잘 지내요', tts: '我很好', confused: false },
+          { id: 'w-106', setId: 'set-1', pinyin: 'xièxie', meaning: '고맙습니다', tts: '谢谢', confused: false },
+          { id: 'w-107', setId: 'set-1', pinyin: 'bú kèqi', meaning: '천만에요', tts: '不客气', confused: false },
+          { id: 'w-108', setId: 'set-1', pinyin: 'duìbuqǐ', meaning: '죄송합니다', tts: '对不起', confused: false },
+          { id: 'w-109', setId: 'set-1', pinyin: 'zàijiàn', meaning: '안녕히 가세요 / 또 봐요', tts: '再见', confused: false },
+
+          // 2과. 자기소개와 학교 (9개)
+          { id: 'w-201', setId: 'set-2', pinyin: 'wǒ jiào', meaning: '내 이름은 ~야', tts: '我叫', confused: false },
+          { id: 'w-202', setId: 'set-2', pinyin: 'rènshi nǐ hěn gāoxìng', meaning: '만나서 반가워요', tts: '认识你很高兴', confused: false },
+          { id: 'w-203', setId: 'set-2', pinyin: 'Hánguórén', meaning: '한국 사람', tts: '韩国人', confused: false },
+          { id: 'w-204', setId: 'set-2', pinyin: 'gāozhōngshēng', meaning: '고등학생', tts: '高中生', confused: false },
+          { id: 'w-205', setId: 'set-2', pinyin: 'lǎoshī', meaning: '선생님', tts: '老师', confused: false },
+          { id: 'w-206', setId: 'set-2', pinyin: 'xuésheng', meaning: '학생', tts: '学生', confused: false },
+          { id: 'w-207', setId: 'set-2', pinyin: 'tóngxué', meaning: '학우, 같은 반 친구', tts: '同学', confused: false },
+          { id: 'w-208', setId: 'set-2', pinyin: 'péngyou', meaning: '친구', tts: '朋友', confused: false },
+          { id: 'w-209', setId: 'set-2', pinyin: 'xuéxí Hànyǔ', meaning: '중국어를 공부하다', tts: '学习汉语', confused: false }
+        ]
+      };
+
+      // 80+ 고등학교 중국어 회화 오프라인 병음 사전 (동음이의어 포함)
+      var OFFLINE_DICT = [
+        { k: 'nihao', p: 'nǐ hǎo', m: '안녕하세요', t: '你好' },
+        { k: 'ninhao', p: 'nín hǎo', m: '안녕하세요 (존칭)', t: '您好' },
+        { k: 'zaoshang', p: 'zǎoshang', m: '아침', t: '早上' },
+        { k: 'zaoshanghao', p: 'zǎoshang hǎo', m: '좋은 아침이에요', t: '早上好' },
+        { k: 'wanshang', p: 'wǎnshang', m: '저녁', t: '晚上' },
+        { k: 'wanshanghao', p: 'wǎnshang hǎo', m: '좋은 저녁이에요', t: '晚上好' },
+        { k: 'wanan', p: 'wǎn’ān', m: '안녕히 주무세요', t: '晚安' },
+        { k: 'xiexie', p: 'xièxie', m: '고맙습니다', t: '谢谢' },
+        { k: 'bukeqi', p: 'bú kèqi', m: '천만에요', t: '不客气' },
+        { k: 'duibuqi', p: 'duìbuqǐ', m: '죄송합니다', t: '对不起' },
+        { k: 'meiguanxi', p: 'méi guānxi', m: '괜찮습니다', t: '没关系' },
+        { k: 'zaijian', p: 'zàijiàn', m: '안녕히 가세요 / 또 봐요', t: '再见' },
+        { k: 'mingtianjian', p: 'míngtiān jiàn', m: '내일 봐요', t: '明天见' },
+        { k: 'qing', p: 'qǐng', m: '~하세요 (부탁)', t: '请' },
+        { k: 'wen', p: 'wèn', m: '묻다', t: '问' },
+        { k: 'qingwen', p: 'qǐngwèn', m: '실례지만 여쭤볼게요', t: '请问' },
+        { k: 'gui', p: 'guì', m: '비싸다 / 귀하다', t: '贵' },
+        { k: 'xing', p: 'xìng', m: '성이 ~이다', t: '姓' },
+        { k: 'guixing', p: 'guìxìng', m: '성함이 어떻게 되세요?', t: '贵姓' },
+        { k: 'wo', p: 'wǒ', m: '나, 저', t: '我' },
+        { k: 'ni', p: 'nǐ', m: '너, 당신', t: '你' },
+        { k: 'ta', p: 'tā', m: '그 / 그녀', t: '他' },
+        { k: 'women', p: 'wǒmen', m: '우리', t: '我们' },
+        { k: 'nimen', p: 'nǐmen', m: '너희들, 여러분', t: '你们' },
+        { k: 'tamen', p: 'tāmen', m: '그들', t: '他们' },
+        { k: 'men', p: 'men', m: '~들 (복수 접미사)', t: '们' },
+        { k: 'jiao', p: 'jiào', m: '~라고 부르다', t: '叫' },
+        { k: 'shenme', p: 'shénme', m: '무엇', t: '什么' },
+        { k: 'mingzi', p: 'míngzi', m: '이름', t: '名字' },
+        { k: 'shi', p: 'shì', m: '~이다', t: '是' },
+        { k: 'shi', p: 'shí', m: '열 (10)', t: '十' },
+        { k: 'bu', p: 'bù', m: '아니다, ~하지 않다', t: '不' },
+        { k: 'ma', p: 'ma', m: '~입니까? (의문)', t: '吗' },
+        { k: 'ne', p: 'ne', m: '~은요? (되묻기)', t: '呢' },
+        { k: 'ba', p: 'ba', m: '~하자 / ~이지요', t: '吧' },
+        { k: 'hao', p: 'hǎo', m: '좋다', t: '好' },
+        { k: 'hen', p: 'hěn', m: '매우, 아주', t: '很' },
+        { k: 'renshi', p: 'rènshi', m: '알다, 알게 되다', t: '认识' },
+        { k: 'gaoxing', p: 'gāoxìng', m: '기쁘다, 반갑다', t: '高兴' },
+        { k: 'hanguo', p: 'Hánguó', m: '한국', t: '韩国' },
+        { k: 'hanguoren', p: 'Hánguórén', m: '한국 사람', t: '韩国人' },
+        { k: 'zhongguo', p: 'Zhōngguó', m: '중국', t: '中国' },
+        { k: 'zhongguoren', p: 'Zhōngguórén', m: '중국 사람', t: '中国人' },
+        { k: 'hanyu', p: 'Hànyǔ', m: '중국어', t: '汉语' },
+        { k: 'laoshi', p: 'lǎoshī', m: '선생님', t: '老师' },
+        { k: 'xuesheng', p: 'xuésheng', m: '학생', t: '学生' },
+        { k: 'gaozhongsheng', p: 'gāozhōngshēng', m: '고등학생', t: '高中生' },
+        { k: 'tongxue', p: 'tóngxué', m: '학우, 같은 반 친구', t: '同学' },
+        { k: 'pengyou', p: 'péngyou', m: '친구', t: '朋友' },
+        { k: 'jia', p: 'jiā', m: '집, 가족', t: '家' },
+        { k: 'baba', p: 'bàba', m: '아빠', t: '爸爸' },
+        { k: 'mama', p: 'māma', m: '엄마', t: '妈妈' },
+        { k: 'gege', p: 'gēge', m: '오빠, 형', t: '哥哥' },
+        { k: 'jiejie', p: 'jiějie', m: '언니, 누나', t: '姐姐' },
+        { k: 'didi', p: 'dìdi', m: '남동생', t: '弟弟' },
+        { k: 'meimei', p: 'mèimei', m: '여동생', t: '妹妹' },
+        { k: 'mai', p: 'mǎi', m: '사다', t: '买' },
+        { k: 'mai', p: 'mài', m: '팔다', t: '卖' },
+        { k: 'duo', p: 'duō', m: '많다', t: '多' },
+        { k: 'shao', p: 'shǎo', m: '적다', t: '少' },
+        { k: 'duoshao', p: 'duōshao', m: '얼마, 몇', t: '多少' },
+        { k: 'qian', p: 'qián', m: '돈', t: '钱' },
+        { k: 'duoshaoqian', p: 'duōshao qián', m: '얼마인가요?', t: '多少钱' },
+        { k: 'jintian', p: 'jīntiān', m: '오늘', t: '今天' },
+        { k: 'mingtian', p: 'míngtiān', m: '내일', t: '明天' },
+        { k: 'zuotian', p: 'zuótiān', m: '어제', t: '昨天' },
+        { k: 'xianzai', p: 'xiànzài', m: '지금, 현재', t: '现在' },
+        { k: 'shijian', p: 'shíjiān', m: '시간', t: '时间' },
+        { k: 'xihuan', p: 'xǐhuan', m: '좋아하다', t: '喜欢' },
+        { k: 'chi', p: 'chī', m: '먹다', t: '吃' },
+        { k: 'chifan', p: 'chīfàn', m: '밥을 먹다', t: '吃饭' },
+        { k: 'he', p: 'hē', m: '마시다', t: '喝' },
+        { k: 'qu', p: 'qù', m: '가다', t: '去' },
+        { k: 'lai', p: 'lái', m: '오다', t: '来' },
+        { k: 'kan', p: 'kàn', m: '보다', t: '看' },
+        { k: 'ting', p: 'tīng', m: '듣다', t: '听' },
+        { k: 'shuo', p: 'shuō', m: '말하다', t: '说' },
+        { k: 'du', p: 'dú', m: '읽다', t: '读' },
+        { k: 'xie', p: 'xiě', m: '쓰다', t: '写' },
+        { k: 'mei', p: 'méi', m: '없다', t: '没' },
+        { k: 'guanxi', p: 'guānxi', m: '관계', t: '关系' },
+        { k: 'xuexi', p: 'xuéxí', m: '공부하다', t: '学习' },
+        { k: 'xuexiao', p: 'xuéxiào', m: '학교', t: '学校' },
+        { k: 'haochi', p: 'hǎochī', m: '맛있다', t: '好吃' }
+      ];
+
+      var TONE_CHARS = [
+        'ā','á','ǎ','à','ē','é','ě','è','ī','í','ǐ','ì',
+        'ō','ó','ǒ','ò','ū','ú','ǔ','ù','ǖ','ǘ','ǚ','ǜ'
+      ];
+
+      /* =========================================================
+         Application State
+         ========================================================= */
+      var state = {
+        data: { apiKey: '', sets: [], words: [] },
+        screen: 'home',
+        currentSetId: null, // null = All Words
+        filter: 'all',      // 'all' | 'confused'
+        editingSetId: null,
+        studyList: [],
+        studyIndex: 0,
+        quizType: 'quiz-meaning',
+        blurAllMeanings: false,
+        strictTone: false,
+        pendingTts: '',
+        ocrItems: [],
+        confirmFn: null,
+        match: {
+          timerId: null,
+          ms: 0,
+          total: 0,
+          found: 0,
+          first: null,
+          locked: false
+        }
+      };
+
+      var toastTimer = null;
+
+      /* =========================================================
+         Helpers
+         ========================================================= */
+      function $(id) { return document.getElementById(id); }
+
+      function stripHanzi(str) {
+        return String(str || '').replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, '').replace(/\s{2,}/g, ' ').trim();
+      }
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function showToast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        if (toastTimer) clearTimeout(toastTimer);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2200);
+      }
+
+      function openModal(id) {
+        var el = $(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        var el = $(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function showConfirm(msg, onConfirm) {
+        $('confirmMsg').textContent = msg;
+        state.confirmFn = onConfirm;
+        openModal('confirmModal');
+      }
+
+      /* =========================================================
+         Bulletproof LocalStorage Load / Save
+         ========================================================= */
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) throw new Error('EMPTY');
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.sets) || !Array.isArray(parsed.words)) {
+            throw new Error('INVALID');
+          }
+          state.data = {
+            apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+            sets: parsed.sets.filter(function (s) { return s && s.id && s.name; }),
+            words: parsed.words.filter(function (w) { return w && w.id && w.pinyin && w.meaning; })
+          };
+        } catch (err) {
+          state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (err) {
+          // Ignore quota or private-mode errors safely
+        }
+      }
+
+      /* =========================================================
+         Tone Conversion & Pinyin Comparison
+         ========================================================= */
+      var TONE_MAP = {
+        a: ['ā','á','ǎ','à'], e: ['ē','é','ě','è'], i: ['ī','í','ǐ','ì'],
+        o: ['ō','ó','ǒ','ò'], u: ['ū','ú','ǔ','ù'], 'ü': ['ǖ','ǘ','ǚ','ǜ'],
+        A: ['Ā','Á','Ǎ','À'], E: ['Ē','É','Ě','È'], I: ['Ī','Í','Ǐ','Ì'],
+        O: ['Ō','Ó','Ǒ','Ò'], U: ['Ū','Ú','Ǔ','Ù'], 'Ü': ['Ǖ','Ǘ','Ǚ','Ǜ']
+      };
+
+      function convertNumToTone(str) {
+        if (!str) return '';
+        var s = String(str).replace(/u:/gi, function (m) {
+          return m[0] === 'U' ? 'Ü' : 'ü';
+        }).replace(/v/g, 'ü').replace(/V/g, 'Ü');
+
+        return s.replace(/([a-zA-ZüÜ]+)([1-5])/g, function (_, syl, tStr) {
+          var tone = parseInt(tStr, 10);
+          if (tone === 5) return syl;
+          var lower = syl.toLowerCase();
+          var idx = -1;
+          if (lower.indexOf('a') !== -1) idx = lower.indexOf('a');
+          else if (lower.indexOf('e') !== -1) idx = lower.indexOf('e');
+          else if (lower.indexOf('ou') !== -1) idx = lower.indexOf('o');
+          else {
+            for (var k = lower.length - 1; k >= 0; k--) {
+              if ('iouü'.indexOf(lower[k]) !== -1) { idx = k; break; }
+            }
+          }
+          if (idx === -1) return syl;
+          var ch = syl[idx];
+          var rep = TONE_MAP[ch] ? TONE_MAP[ch][tone - 1] : ch;
+          return syl.slice(0, idx) + rep + syl.slice(idx + 1);
+        });
+      }
+
+      function stripTones(str) {
+        var map = {
+          'ā':'a','á':'a','ǎ':'a','à':'a','ē':'e','é':'e','ě':'e','è':'e',
+          'ī':'i','í':'i','ǐ':'i','ì':'i','ō':'o','ó':'o','ǒ':'o','ò':'o',
+          'ū':'u','ú':'u','ǔ':'u','ù':'u','ǖ':'v','ǘ':'v','ǚ':'v','ǜ':'v','ü':'v'
+        };
+        return String(str || '').toLowerCase()
+          .replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, function (c) { return map[c] || c; })
+          .replace(/[^a-z]/g, '');
+      }
+
+      function normalizeStrict(str) {
+        return convertNumToTone(str).toLowerCase().replace(/['’\s]/g, '');
+      }
+
+      /* =========================================================
+         Speech Synthesis (zh-CN)
+         ========================================================= */
+      function speakWord(w) {
+        if (!w || !('speechSynthesis' in window)) {
+          showToast('이 기기에서는 발음 듣기를 지원하지 않습니다.');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          var text = w.tts ? w.tts : w.pinyin;
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-CN';
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (err) {
+          showToast('발음 재생 중 오류가 발생했습니다.');
+        }
+      }
+
+      /* =========================================================
+         Navigation & Scope
+         ========================================================= */
+      function stopMatchTimer() {
+        if (state.match.timerId) {
+          clearInterval(state.match.timerId);
+          state.match.timerId = null;
+        }
+      }
+
+      function showScreen(name, title, opts) {
+        opts = opts || {};
+        stopMatchTimer();
+        state.screen = name;
+
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove('active');
+        }
+        var target = $('screen-' + name);
+        if (target) target.classList.add('active');
+
+        $('headerTitle').textContent = title;
+        $('versionBadge').classList.toggle('hidden', name !== 'home');
+        $('btnBack').classList.toggle('hidden', !opts.back);
+        $('btnNewSet').classList.toggle('hidden', !opts.newSet);
+        $('btnSettings').classList.toggle('hidden', !opts.settings);
+        $('btnAddWord').classList.toggle('hidden', !opts.addWord);
+      }
+
+      function getScopeWords() {
+        if (state.currentSetId === null) return state.data.words.slice();
+        return state.data.words.filter(function (w) { return w.setId === state.currentSetId; });
+      }
+
+      function getFilteredWords() {
+        var list = getScopeWords();
+        return state.filter === 'confused'
+          ? list.filter(function (w) { return !!w.confused; })
+          : list;
+      }
+
+      function markConfused(wordId) {
+        var w = state.data.words.find(function (item) { return item.id === wordId; });
+        if (w && !w.confused) {
+          w.confused = true;
+          saveData();
+        }
+      }
+
+      function toggleConfused(wordId) {
+        var w = state.data.words.find(function (item) { return item.id === wordId; });
+        if (!w) return;
+        w.confused = !w.confused;
+        saveData();
+        updateDashboardCounts();
+        if (state.screen === 'list') {
+          state.studyList = getFilteredWords();
+          renderWordList();
+        } else if (state.screen === 'flashcard') {
+          renderFlashcard();
+        }
+      }
+
+      function goHome() {
+        state.currentSetId = null;
+        renderHome();
+        showScreen('home', '중국어 병음 암기장', { newSet: true, settings: true });
+      }
+
+      function openDashboard(setId) {
+        state.currentSetId = setId;
+        var title = '전체 단어';
+        if (setId !== null) {
+          var s = state.data.sets.find(function (item) { return item.id === setId; });
+          title = s ? s.name : '단어 세트';
+        }
+        updateFilterTabs();
+        updateDashboardCounts();
+        showScreen('dashboard', title, { back: true, addWord: true });
+      }
+
+      function finishSession(msg) {
+        stopMatchTimer();
+        showToast(msg);
+        openDashboard(state.currentSetId);
+      }
+
+      /* =========================================================
+         Render: Home & Dashboard
+         ========================================================= */
+      function renderHome() {
+        $('homeTotalCount').textContent = state.data.words.length;
+        $('homeConfusedCount').textContent = state.data.words.filter(function (w) { return w.confused; }).length;
+        $('homeSetCount').textContent = state.data.sets.length;
+
+        var grid = $('setsGrid');
+        grid.innerHTML = '';
+
+        if (state.data.sets.length === 0) {
+          var empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--text-muted);font-weight:700;font-size:0.9rem;';
+          empty.textContent = '세트가 없습니다. 우측 상단 "+ 새 세트" 버튼으로 만들어보세요.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        state.data.sets.forEach(function (s) {
+          var sw = state.data.words.filter(function (w) { return w.setId === s.id; });
+          var cf = sw.filter(function (w) { return w.confused; }).length;
+
+          var card = document.createElement('div');
+          card.className = 'set-card';
+
+          var mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'set-card-main';
+          mainBtn.dataset.action = 'open-set';
+          mainBtn.dataset.setId = s.id;
+
+          var folder = document.createElement('div');
+          folder.className = 'set-folder';
+          folder.textContent = '📂';
+
+          var info = document.createElement('div');
+          info.style.minWidth = '0';
+
+          var nameEl = document.createElement('div');
+          nameEl.className = 'set-name';
+          nameEl.textContent = s.name;
+
+          var metaEl = document.createElement('div');
+          metaEl.className = 'set-meta';
+          metaEl.textContent = '단어 ' + sw.length + '개 · 헷갈림 ' + cf + '개';
+
+          info.appendChild(nameEl);
+          info.appendChild(metaEl);
+          mainBtn.appendChild(folder);
+          mainBtn.appendChild(info);
+
+          var actions = document.createElement('div');
+          actions.className = 'set-actions';
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'mini-icon-btn';
+          editBtn.dataset.action = 'rename-set';
+          editBtn.dataset.setId = s.id;
+          editBtn.title = '이름 수정';
+          editBtn.textContent = '✏️';
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-icon-btn';
+          delBtn.dataset.action = 'delete-set';
+          delBtn.dataset.setId = s.id;
+          delBtn.title = '세트 삭제';
+          delBtn.textContent = '🗑️';
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(mainBtn);
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function updateDashboardCounts() {
+        var scoped = getScopeWords();
+        $('dashCountAll').textContent = scoped.length;
+        $('dashCountConfused').textContent = scoped.filter(function (w) { return w.confused; }).length;
+      }
+
+      function updateFilterTabs() {
+        var tAll = $('tabAll');
+        var tConf = $('tabConfused');
+        tAll.classList.toggle('active-all', state.filter === 'all');
+        tConf.classList.toggle('active-confused', state.filter === 'confused');
+      }
+
+      /* =========================================================
+         Start Study Modes
+         ========================================================= */
+      function startMode(mode) {
+        var list = getFilteredWords();
+        if (list.length === 0) {
+          showToast('학습할 단어가 없습니다.');
+          return;
+        }
+        if ((mode === 'quiz-meaning' || mode === 'quiz-pinyin') && state.data.words.length < 2) {
+          showToast('객관식 퀴즈는 전체 단어가 2개 이상 필요합니다.');
+          return;
+        }
+        if (mode === 'matching' && list.length < 2) {
+          showToast('매칭 게임은 2개 이상의 단어가 필요합니다.');
+          return;
+        }
+
+        state.studyIndex = 0;
+
+        if (mode === 'list') {
+          state.studyList = list;
+          state.blurAllMeanings = false;
+          updateBlurBtn();
+          renderWordList();
+          showScreen('list', '단어 목록', { back: true, addWord: true });
+        } else if (mode === 'flashcard') {
+          state.studyList = shuffle(list);
+          $('fcScene').classList.remove('flipped');
+          renderFlashcard();
+          showScreen('flashcard', '카드 넘기기', { back: true });
+        } else if (mode === 'quiz-meaning' || mode === 'quiz-pinyin') {
+          state.quizType = mode;
+          state.studyList = shuffle(list);
+          renderQuiz();
+          showScreen('quiz', mode === 'quiz-meaning' ? '뜻 고르기' : '병음 고르기', { back: true });
+        } else if (mode === 'spelling') {
+          state.studyList = shuffle(list);
+          renderSpelling();
+          showScreen('spelling', '병음 쓰기', { back: true });
+        } else if (mode === 'matching') {
+          state.studyList = shuffle(list);
+          showScreen('matching', '매칭 게임', { back: true });
+          startMatchingGame();
+        }
+      }
+
+      /* =========================================================
+         Mode 1: Word List
+         ========================================================= */
+      function updateBlurBtn() {
+        var btn = $('btnToggleBlurAll');
+        if (state.blurAllMeanings) {
+          btn.className = 'btn-primary';
+          btn.textContent = '👀 뜻 모두 보기';
+        } else {
+          btn.className = 'btn-secondary';
+          btn.textContent = '🙈 뜻 모두 가리기';
+        }
+      }
+
+      function renderWordList() {
+        $('listTotalCount').textContent = state.studyList.length;
+        var grid = $('wordListGrid');
+        grid.innerHTML = '';
+
+        if (state.studyList.length === 0) {
+          var empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:36px;color:var(--text-muted);font-weight:700;';
+          empty.textContent = '표시할 단어가 없습니다.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        state.studyList.forEach(function (w) {
+          var row = document.createElement('div');
+          row.className = 'word-row';
+
+          var txt = document.createElement('div');
+          txt.className = 'word-row-text';
+
+          var p = document.createElement('div');
+          p.className = 'word-pinyin';
+          p.textContent = stripHanzi(w.pinyin);
+
+          var m = document.createElement('div');
+          m.className = 'word-meaning' + (state.blurAllMeanings ? ' blurred' : '');
+          m.dataset.action = 'peek-meaning';
+          m.textContent = stripHanzi(w.meaning);
+
+          txt.appendChild(p);
+          txt.appendChild(m);
+
+          var acts = document.createElement('div');
+          acts.className = 'word-row-actions';
+
+          var bSpeak = document.createElement('button');
+          bSpeak.type = 'button';
+          bSpeak.className = 'mini-icon-btn';
+          bSpeak.dataset.action = 'speak-word';
+          bSpeak.dataset.wordId = w.id;
+          bSpeak.title = '발음 듣기';
+          bSpeak.textContent = '🔊';
+
+          var bStar = document.createElement('button');
+          bStar.type = 'button';
+          bStar.className = 'mini-icon-btn';
+          bStar.dataset.action = 'toggle-star';
+          bStar.dataset.wordId = w.id;
+          bStar.title = '헷갈리는 단어';
+          bStar.textContent = w.confused ? '⭐' : '☆';
+
+          var bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'mini-icon-btn';
+          bDel.dataset.action = 'delete-word';
+          bDel.dataset.wordId = w.id;
+          bDel.title = '삭제';
+          bDel.textContent = '🗑️';
+
+          acts.appendChild(bSpeak);
+          acts.appendChild(bStar);
+          acts.appendChild(bDel);
+
+          row.appendChild(txt);
+          row.appendChild(acts);
+          grid.appendChild(row);
+        });
+      }
+
+      /* =========================================================
+         Mode 2: Flashcard
+         ========================================================= */
+      function renderFlashcard() {
+        var w = state.studyList[state.studyIndex];
+        if (!w) return;
+        $('fcProgress').textContent = (state.studyIndex + 1) + ' / ' + state.studyList.length;
+        $('fcFrontText').textContent = stripHanzi(w.pinyin);
+        $('fcBackText').textContent = stripHanzi(w.meaning);
+        $('btnFcStar').textContent = w.confused ? '⭐' : '☆';
+      }
+
+      function fcNext() {
+        if (state.studyIndex < state.studyList.length - 1) {
+          $('fcScene').classList.remove('flipped');
+          setTimeout(function () { state.studyIndex++; renderFlashcard(); }, 110);
+        } else {
+          finishSession('모든 카드를 확인했습니다!');
+        }
+      }
+
+      function fcPrev() {
+        if (state.studyIndex > 0) {
+          $('fcScene').classList.remove('flipped');
+          setTimeout(function () { state.studyIndex--; renderFlashcard(); }, 110);
+        }
+      }
+
+      /* =========================================================
+         Modes 3 & 4: Multiple Choice Quiz
+         ========================================================= */
+      function renderQuiz() {
+        var w = state.studyList[state.studyIndex];
+        var isMeaning = (state.quizType === 'quiz-meaning');
+
+        $('quizProgress').textContent = (state.studyIndex + 1) + ' / ' + state.studyList.length;
+        $('quizBarFill').style.width = Math.round(((state.studyIndex + 1) / state.studyList.length) * 100) + '%';
+        $('quizQuestion').textContent = stripHanzi(isMeaning ? w.pinyin : w.meaning);
+
+        var distractors = shuffle(state.data.words.filter(function (x) { return x.id !== w.id; })).slice(0, 3);
+        var opts = shuffle([w].concat(distractors));
+
+        var box = $('quizOptions');
+        box.innerHTML = '';
+        opts.forEach(function (opt) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn';
+          btn.dataset.action = 'quiz-answer';
+          btn.dataset.optId = opt.id;
+          btn.textContent = stripHanzi(isMeaning ? opt.meaning : opt.pinyin);
+          box.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(btn) {
+        var w = state.studyList[state.studyIndex];
+        if (!w || btn.disabled) return;
+
+        var allBtns = $('quizOptions').querySelectorAll('button');
+        for (var i = 0; i < allBtns.length; i++) {
+          allBtns[i].disabled = true;
+          allBtns[i].classList.add('dimmed');
+        }
+        btn.classList.remove('dimmed');
+
+        if (btn.dataset.optId === w.id) {
+          btn.classList.add('correct');
+        } else {
+          btn.classList.add('wrong');
+          for (var j = 0; j < allBtns.length; j++) {
+            if (allBtns[j].dataset.optId === w.id) {
+              allBtns[j].classList.remove('dimmed');
+              allBtns[j].classList.add('correct');
+            }
+          }
+          markConfused(w.id);
+          showToast('오답! 헷갈리는 단어에 추가됨');
+        }
+
+        setTimeout(function () {
+          state.studyIndex++;
+          if (state.studyIndex < state.studyList.length) renderQuiz();
+          else finishSession('퀴즈를 모두 마쳤습니다!');
+        }, 780);
+      }
+
+      /* =========================================================
+         Mode 5: Pinyin Writing
+         ========================================================= */
+      function makeFirstLetterHint(pinyin) {
+        return stripHanzi(pinyin).split(/\s+/).map(function (part) {
+          if (part.length <= 1) return part;
+          return part.charAt(0) + '_'.repeat(Math.min(part.length - 1, 4));
+        }).join(' ');
+      }
+
+      function renderSpelling() {
+        var w = state.studyList[state.studyIndex];
+        if (!w) return;
+        $('spellProgress').textContent = (state.studyIndex + 1) + ' / ' + state.studyList.length;
+        $('spellMeaning').textContent = stripHanzi(w.meaning);
+        $('spellHint').textContent = makeFirstLetterHint(w.pinyin);
+
+        var input = $('spellInput');
+        input.value = '';
+        input.className = 'text-input';
+        setTimeout(function () { input.focus(); }, 60);
+      }
+
+      function nextSpelling() {
+        state.studyIndex++;
+        if (state.studyIndex < state.studyList.length) renderSpelling();
+        else finishSession('병음 쓰기를 완료했습니다!');
+      }
+
+      /* =========================================================
+         Mode 6: Matching Game
+         ========================================================= */
+      function startMatchingGame() {
+        var round = state.studyList.slice(0, 6);
+        state.match.total = round.length;
+        state.match.found = 0;
+        state.match.first = null;
+        state.match.locked = false;
+        state.match.ms = 0;
+
+        $('matchProgress').textContent = '0 / ' + round.length;
+        $('matchTimer').textContent = '⏱ 0.0초';
+
+        var tiles = [];
+        round.forEach(function (w) {
+          tiles.push({ id: w.id, type: 'p', text: stripHanzi(w.pinyin) });
+          tiles.push({ id: w.id, type: 'm', text: stripHanzi(w.meaning) });
+        });
+        tiles = shuffle(tiles);
+
+        var grid = $('matchGrid');
+        grid.innerHTML = '';
+        tiles.forEach(function (t) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'match-tile';
+          btn.dataset.action = 'match-tap';
+          btn.dataset.wordId = t.id;
+          btn.dataset.tileType = t.type;
+          btn.textContent = t.text;
+          grid.appendChild(btn);
+        });
+
+        stopMatchTimer();
+        state.match.timerId = setInterval(function () {
+          state.match.ms += 100;
+          $('matchTimer').textContent = '⏱ ' + (state.match.ms / 1000).toFixed(1) + '초';
+        }, 100);
+      }
+
+      function handleMatchTap(el) {
+        var m = state.match;
+        if (m.locked || el.classList.contains('matched') || el.classList.contains('selected')) return;
+        el.classList.add('selected');
+
+        if (!m.first) {
+          m.first = el;
+          return;
+        }
+
+        m.locked = true;
+        var prev = m.first;
+        var sameWord = prev.dataset.wordId === el.dataset.wordId;
+        var diffType = prev.dataset.tileType !== el.dataset.tileType;
+
+        if (sameWord && diffType) {
+          setTimeout(function () {
+            prev.classList.remove('selected');
+            el.classList.remove('selected');
+            prev.classList.add('matched');
+            el.classList.add('matched');
+            m.first = null;
+            m.found++;
+            $('matchProgress').textContent = m.found + ' / ' + m.total;
+            m.locked = false;
+            if (m.found >= m.total) {
+              var sec = (m.ms / 1000).toFixed(1);
+              finishSession('매칭 완료! 기록: ' + sec + '초');
+            }
+          }, 160);
+        } else {
+          m.ms += 1000;
+          $('matchTimer').textContent = '⏱ ' + (m.ms / 1000).toFixed(1) + '초';
+          markConfused(prev.dataset.wordId);
+          markConfused(el.dataset.wordId);
+          prev.classList.remove('selected');
+          el.classList.remove('selected');
+          prev.classList.add('wrong');
+          el.classList.add('wrong');
+          showToast('+1.0초 페널티 · 헷갈리는 단어에 추가됨');
+          setTimeout(function () {
+            prev.classList.remove('wrong');
+            el.classList.remove('wrong');
+            m.first = null;
+            m.locked = false;
+          }, 360);
+        }
+      }
+
+      /* =========================================================
+         Tone Keypads
+         ========================================================= */
+      function buildToneKeypads() {
+        function fill(containerId, targetInputId) {
+          var box = $(containerId);
+          if (!box) return;
+          box.innerHTML = '';
+          TONE_CHARS.forEach(function (ch) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tone-key';
+            b.dataset.action = 'insert-tone';
+            b.dataset.target = targetInputId;
+            b.dataset.char = ch;
+            b.textContent = ch;
+            box.appendChild(b);
+          });
+        }
+        fill('spellToneGrid', 'spellInput');
+        fill('miniToneGrid', 'inputPinyin');
+      }
+
+      function insertToneChar(targetId, ch) {
+        var el = $(targetId);
+        if (!el) return;
+        var s = el.selectionStart !== null ? el.selectionStart : el.value.length;
+        var e = el.selectionEnd !== null ? el.selectionEnd : el.value.length;
+        el.value = el.value.slice(0, s) + ch + el.value.slice(e);
+        el.focus();
+        try { el.setSelectionRange(s + 1, s + 1); } catch (_) {}
+      }
+
+      /* =========================================================
+         Word Add Modal: Offline Dictionary + Gemini AI + Photo OCR
+         ========================================================= */
+      function isExternalHost() {
+        var h = window.location.hostname || '';
+        return h.indexOf('github.io') !== -1 || h.indexOf('netlify.app') !== -1 || h.indexOf('vercel.app') !== -1 || window.location.protocol === 'file:';
+      }
+
+      function updatePhotoNotice() {
+        var notice = $('photoApiNotice');
+        if (!notice) return;
+        var needKey = !state.data.apiKey && isExternalHost();
+        notice.classList.toggle('hidden', !needKey);
+      }
+
+      function openWordModal() {
+        if (state.data.sets.length === 0) {
+          showToast('먼저 세트를 만들어 주세요.');
+          return;
+        }
+        var sel = $('modalSetSelect');
+        sel.innerHTML = '';
+        state.data.sets.forEach(function (s) {
+          var opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          sel.appendChild(opt);
+        });
+        if (state.currentSetId && state.data.sets.some(function (s) { return s.id === state.currentSetId; })) {
+          sel.value = state.currentSetId;
+        }
+
+        state.pendingTts = '';
+        $('inputPinyin').value = '';
+        $('inputMeaning').value = '';
+        $('suggestBox').classList.add('hidden');
+        $('suggestGrid').innerHTML = '';
+        clearOcrState();
+        switchAddTab('manual');
+        updatePhotoNotice();
+        openModal('wordModal');
+      }
+
+      function switchAddTab(tab) {
+        var isManual = tab === 'manual';
+        $('tabAddManual').classList.toggle('active', isManual);
+        $('tabAddPhoto').classList.toggle('active', !isManual);
+        $('panelAddManual').classList.toggle('hidden', !isManual);
+        $('panelAddPhoto').classList.toggle('hidden', isManual);
+        if (!isManual) updatePhotoNotice();
+      }
+
+      function searchOfflineDict(raw) {
+        var q = stripTones(raw);
+        if (q.length < 2) return [];
+        var exact = [], pref = [], sub = [];
+        for (var i = 0; i < OFFLINE_DICT.length; i++) {
+          var d = OFFLINE_DICT[i];
+          if (d.k === q) exact.push(d);
+          else if (d.k.indexOf(q) === 0) pref.push(d);
+          else if (d.k.indexOf(q) !== -1) sub.push(d);
+        }
+        return exact.concat(pref, sub).slice(0, 6);
+      }
+
+      function renderSuggestionChips(items, statusText) {
+        var box = $('suggestBox');
+        var grid = $('suggestGrid');
+        $('suggestStatus').textContent = statusText || '';
+        grid.innerHTML = '';
+
+        if (!items || items.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        items.forEach(function (it) {
+          var p = stripHanzi(it.p || it.pinyin);
+          var m = stripHanzi(it.m || it.meaning);
+          if (!p || !m) return;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suggest-chip';
+          btn.dataset.action = 'pick-suggest';
+          btn.dataset.pinyin = p;
+          btn.dataset.meaning = m;
+          btn.dataset.tts = (it.t || it.tts || '').trim();
+
+          var sp1 = document.createElement('span');
+          sp1.className = 'suggest-chip-p';
+          sp1.textContent = p;
+
+          var sp2 = document.createElement('span');
+          sp2.className = 'suggest-chip-m';
+          sp2.textContent = m;
+
+          btn.appendChild(sp1);
+          btn.appendChild(sp2);
+          grid.appendChild(btn);
+        });
+      }
+
+      async function callGeminiJson(payload) {
+        var key = state.data.apiKey || '';
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + encodeURIComponent(key);
+        var delay = 1000;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          var res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            var data = await res.json();
+            var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (!txt) throw new Error('EMPTY');
+            return JSON.parse(txt);
+          }
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            throw new Error('AUTH');
+          }
+          if (attempt < 2) {
+            await new Promise(function (r) { setTimeout(r, delay); });
+            delay *= 2;
+          } else {
+            throw new Error('HTTP_' + res.status);
+          }
+        }
+      }
+
+      async function runAiSuggest() {
+        var raw = $('inputPinyin').value.trim();
+        if (raw.length < 2) {
+          showToast('영어로 병음을 2글자 이상 입력해 주세요.');
+          return;
+        }
+        if (!state.data.apiKey && isExternalHost()) {
+          showToast('홈 화면 ⚙️에서 무료 Gemini API 키를 설정해 주세요.');
+          return;
+        }
+
+        $('suggestBox').classList.remove('hidden');
+        $('suggestStatus').textContent = 'AI 찾는 중...';
+
+        try {
+          var prompt = '사용자가 성조 없이 입력한 중국어 한어병음 "' + raw + '"에 해당하는 고등학교 중국어 회화 단어/표현 후보를 최대 4개 추천해줘. 동음이의어도 포함해줘. 각 객체는 pinyin(정확한 성조 기호 포함 한어병음, 한자 절대 금지), meaning(자연스러운 한국어 뜻, 한자 절대 금지), tts(발음용 간체자)를 포함한 JSON 배열로만 반환해줘.';
+          var payload = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    pinyin: { type: 'STRING' },
+                    meaning: { type: 'STRING' },
+                    tts: { type: 'STRING' }
+                  },
+                  required: ['pinyin', 'meaning', 'tts']
+                }
+              }
+            }
+          };
+          var items = await callGeminiJson(payload);
+          if (Array.isArray(items) && items.length > 0) {
+            renderSuggestionChips(items, 'AI 추천');
+          } else {
+            $('suggestStatus').textContent = '결과 없음';
+          }
+        } catch (err) {
+          $('suggestStatus').textContent = '';
+          if (err.message === 'AUTH') showToast('⚙️ AI 설정에서 Gemini API 키를 확인해 주세요.');
+          else showToast('AI 추천을 불러오지 못했습니다.');
+        }
+      }
+
+      function clearOcrState() {
+        state.ocrItems = [];
+        $('photoPreviewWrap').classList.add('hidden');
+        $('photoPreviewImg').src = '';
+        $('ocrBox').classList.add('hidden');
+        $('ocrList').innerHTML = '';
+      }
+
+      function resizeImageToJpeg(file, maxW, quality) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (w > maxW) {
+                h = Math.round(h * (maxW / w));
+                w = maxW;
+              }
+              var c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              var out = c.toDataURL('image/jpeg', quality);
+              URL.revokeObjectURL(url);
+              resolve(out);
+            } catch (e) {
+              URL.revokeObjectURL(url);
+              reject(e);
+            }
+          };
+          img.onerror = function (e) { URL.revokeObjectURL(url); reject(e); };
+          img.src = url;
+        });
+      }
+
+      async function handlePhotoFile(file) {
+        if (!file) return;
+        try {
+          var dataUrl = await resizeImageToJpeg(file, 1280, 0.85);
+          $('photoPreviewImg').src = dataUrl;
+          $('photoPreviewWrap').classList.remove('hidden');
+
+          if (!state.data.apiKey && isExternalHost()) {
+            updatePhotoNotice();
+            showToast('⚙️ AI 설정에서 Gemini API 키를 먼저 입력해 주세요.');
+            return;
+          }
+
+          $('photoLoading').classList.remove('hidden');
+          var base64 = dataUrl.split(',')[1];
+          var prompt = '이 중국어 학습 이미지에서 중국어 단어와 회화 표현을 모두 추출해줘. 각 항목은 JSON 배열 객체로 반환하며 필드는 pinyin(정확한 성조 기호 포함 한어병음, 이미지에 한자만 있어도 성조 병음으로 변환, 한자 절대 포함 금지), meaning(자연스러운 한국어 뜻, 한자 절대 포함 금지), tts(발음 합성용 간체자) 3개만 포함해줘.';
+          var payload = {
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    pinyin: { type: 'STRING' },
+                    meaning: { type: 'STRING' },
+                    tts: { type: 'STRING' }
+                  },
+                  required: ['pinyin', 'meaning', 'tts']
+                }
+              }
+            }
+          };
+
+          var res = await callGeminiJson(payload);
+          state.ocrItems = (Array.isArray(res) ? res : [])
+            .map(function (x) {
+              return {
+                pinyin: stripHanzi(x.pinyin),
+                meaning: stripHanzi(x.meaning),
+                tts: (x.tts || '').trim(),
+                checked: true
+              };
+            })
+            .filter(function (x) { return x.pinyin && x.meaning; });
+
+          if (state.ocrItems.length === 0) {
+            showToast('이미지에서 단어를 찾지 못했습니다.');
+          } else {
+            renderOcrList();
+            showToast(state.ocrItems.length + '개 단어 추출 완료!');
+          }
+        } catch (err) {
+          if (err && err.message === 'AUTH') {
+            $('photoApiNotice').classList.remove('hidden');
+            showToast('⚙️ AI 설정에서 Gemini API 키를 확인해 주세요.');
+          } else {
+            showToast('사진 인식 중 오류가 발생했습니다.');
+          }
+        } finally {
+          $('photoLoading').classList.add('hidden');
+        }
+      }
+
+      function renderOcrList() {
+        var box = $('ocrBox');
+        var list = $('ocrList');
+        list.innerHTML = '';
+        if (state.ocrItems.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        $('ocrCount').textContent = state.ocrItems.filter(function (i) { return i.checked; }).length;
+
+        state.ocrItems.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'ocr-item';
+
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = item.checked;
+          cb.style.cssText = 'width:18px;height:18px;accent-color:var(--primary);flex-shrink:0;';
+          cb.addEventListener('change', function () {
+            item.checked = cb.checked;
+            $('ocrCount').textContent = state.ocrItems.filter(function (i) { return i.checked; }).length;
+          });
+
+          var fields = document.createElement('div');
+          fields.className = 'ocr-item-fields';
+
+          var inP = document.createElement('input');
+          inP.type = 'text';
+          inP.className = 'ocr-mini-input';
+          inP.style.color = 'var(--primary)';
+          inP.value = item.pinyin;
+          inP.addEventListener('input', function () { item.pinyin = inP.value; });
+
+          var inM = document.createElement('input');
+          inM.type = 'text';
+          inM.className = 'ocr-mini-input';
+          inM.value = item.meaning;
+          inM.addEventListener('input', function () { item.meaning = inM.value; });
+
+          fields.appendChild(inP);
+          fields.appendChild(inM);
+          row.appendChild(cb);
+          row.appendChild(fields);
+          list.appendChild(row);
+        });
+      }
+
+      /* =========================================================
+         Global Event Delegation (Bulletproof Click Handling)
+         ========================================================= */
+      function handleGlobalClick(e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var action = el.dataset.action;
+
+        switch (action) {
+          case 'go-back':
+            if (state.screen === 'dashboard') goHome();
+            else openDashboard(state.currentSetId);
+            break;
+
+          case 'open-new-set':
+            state.editingSetId = null;
+            $('setModalTitle').textContent = '새 세트 만들기';
+            $('btnSetSubmit').textContent = '만들기';
+            $('inputSetName').value = '';
+            openModal('setModal');
+            setTimeout(function () { $('inputSetName').focus(); }, 60);
+            break;
+
+          case 'open-settings':
+            $('inputApiKey').value = state.data.apiKey || '';
+            openModal('settingsModal');
+            break;
+
+          case 'clear-api-key':
+            $('inputApiKey').value = '';
+            state.data.apiKey = '';
+            saveData();
+            updatePhotoNotice();
+            showToast('저장된 API 키를 삭제했습니다.');
+            break;
+
+          case 'open-add-word':
+            openWordModal();
+            break;
+
+          case 'open-set':
+            state.filter = 'all';
+            openDashboard(el.dataset.setId === '__ALL__' ? null : el.dataset.setId);
+            break;
+
+          case 'rename-set': {
+            var sid = el.dataset.setId;
+            var target = state.data.sets.find(function (s) { return s.id === sid; });
+            if (!target) return;
+            state.editingSetId = sid;
+            $('setModalTitle').textContent = '세트 이름 수정';
+            $('btnSetSubmit').textContent = '저장하기';
+            $('inputSetName').value = target.name;
+            openModal('setModal');
+            setTimeout(function () { $('inputSetName').focus(); }, 60);
+            break;
+          }
+
+          case 'delete-set': {
+            var delSid = el.dataset.setId;
+            var delSet = state.data.sets.find(function (s) { return s.id === delSid; });
+            if (!delSet) return;
+            showConfirm('"' + delSet.name + '" 세트와 포함된 단어가 모두 삭제됩니다.', function () {
+              state.data.sets = state.data.sets.filter(function (s) { return s.id !== delSid; });
+              state.data.words = state.data.words.filter(function (w) { return w.setId !== delSid; });
+              saveData();
+              renderHome();
+              showToast('세트가 삭제되었습니다.');
+            });
+            break;
+          }
+
+          case 'set-filter':
+            state.filter = el.dataset.filter;
+            updateFilterTabs();
+            break;
+
+          case 'start-mode':
+            startMode(el.dataset.mode);
+            break;
+
+          case 'toggle-blur-all':
+            state.blurAllMeanings = !state.blurAllMeanings;
+            updateBlurBtn();
+            renderWordList();
+            break;
+
+          case 'peek-meaning':
+            el.classList.toggle('blurred');
+            break;
+
+          case 'speak-word': {
+            var sw = state.data.words.find(function (w) { return w.id === el.dataset.wordId; });
+            if (sw) speakWord(sw);
+            break;
+          }
+
+          case 'toggle-star':
+            toggleConfused(el.dataset.wordId);
+            break;
+
+          case 'delete-word': {
+            var wid = el.dataset.wordId;
+            showConfirm('이 단어를 삭제할까요?', function () {
+              state.data.words = state.data.words.filter(function (w) { return w.id !== wid; });
+              saveData();
+              state.studyList = getFilteredWords();
+              renderWordList();
+              updateDashboardCounts();
+              showToast('단어가 삭제되었습니다.');
+            });
+            break;
+          }
+
+          case 'fc-flip':
+            $('fcScene').classList.toggle('flipped');
+            break;
+
+          case 'fc-prev':
+            fcPrev();
+            break;
+
+          case 'fc-next':
+            fcNext();
+            break;
+
+          case 'fc-speak':
+            if (state.studyList[state.studyIndex]) speakWord(state.studyList[state.studyIndex]);
+            break;
+
+          case 'fc-shuffle':
+            state.studyList = shuffle(state.studyList);
+            state.studyIndex = 0;
+            $('fcScene').classList.remove('flipped');
+            renderFlashcard();
+            showToast('카드를 섞었습니다.');
+            break;
+
+          case 'fc-star':
+            if (state.studyList[state.studyIndex]) toggleConfused(state.studyList[state.studyIndex].id);
+            break;
+
+          case 'quiz-answer':
+            handleQuizAnswer(el);
+            break;
+
+          case 'toggle-tone-strict':
+            state.strictTone = !state.strictTone;
+            $('btnToneStrict').className = state.strictTone ? 'btn-primary' : 'btn-secondary';
+            $('btnToneStrict').textContent = state.strictTone ? '성조 포함 채점' : '성조 무시';
+            break;
+
+          case 'convert-tone': {
+            var inp = $(el.dataset.target);
+            if (inp) {
+              inp.value = convertNumToTone(inp.value);
+              inp.focus();
+            }
+            break;
+          }
+
+          case 'insert-tone':
+            insertToneChar(el.dataset.target,
